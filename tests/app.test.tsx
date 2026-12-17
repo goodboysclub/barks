@@ -424,15 +424,17 @@ describe('levels', () => {
     expect(card().getAttribute('aria-disabled')).toBe('false');
   });
 
-  it('keeps progress per language learned, and shows it on the flags', () => {
+  it('keeps progress per language learned, and shows it in the grid of languages', () => {
     start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'fr:2': done(), 'de:1': done() } } });
-    const mine = screen.getByRole('group', { name: en.yourLangs });
-    const flags = within(mine).getAllByRole('button');
-    expect(flags.map((f) => f.textContent)).toEqual([`Français, 2/5${en.progressOf(2, 5)}`, `Deutsch, 1/5${en.progressOf(1, 5)}`, '']);
-    expect(flags[0]!.getAttribute('aria-pressed')).toBe('true');
-    // What is kept, and the way to wipe it, wait for the tap.
-    expect(screen.queryByText(en.saved)).toBeNull();
-    fireEvent.click(flags[1]!);
+    fireEvent.click(button(new RegExp(en.teachMe)));
+    const flag = (name: string) => within(screen.getByRole('dialog')).getByRole('button', { name: new RegExp(name) });
+    expect(flag('Français').textContent).toBe(`Français2/5${en.progressOf(2, 5)}`);
+    expect(flag('Français').getAttribute('aria-pressed')).toBe('true');
+    expect(flag('Deutsch').textContent).toBe(`Deutsch1/5${en.progressOf(1, 5)}`);
+    expect(flag('Italiano').textContent).toBe('Italiano');
+    // The way to wipe what is kept waits for the tap.
+    expect(screen.queryByText(en.reset)).toBeNull();
+    fireEvent.click(flag('Deutsch'));
     expect(button(en.enterSound)).toBeTruthy();
     const stops = within(screen.getByRole('group', { name: en.path })).getAllByRole('radio') as HTMLInputElement[];
     expect(stops.map((s) => s.checked)).toEqual([false, true, false, false, false]);
@@ -569,6 +571,84 @@ describe('barks', () => {
 });
 
 describe('home', () => {
+  /** The course block: two languages, the name of the level picked, the five levels. */
+  const course = () => document.querySelector('.course')!;
+  const named = () => course().querySelector('.now')!.textContent;
+  const levels = () => within(screen.getByRole('group', { name: en.path })).getAllByRole('radio') as HTMLInputElement[];
+  const order = () => [...document.querySelector('.plays')!.children].map((block) => block.classList[0]);
+
+  it('shows a first visit what it is about to play: level 1, lit, with the four others and the challenge padlocked', () => {
+    start();
+    expect(named()).toBe('first words');
+    expect(course().classList.contains('is-live')).toBe(true);
+    expect(levels().map((level) => level.checked)).toEqual([true, false, false, false, false]);
+    expect(course().querySelectorAll('.padlock')).toHaveLength(4);
+    expect(card().querySelector('.padlock')).toBeTruthy();
+    expect(order()).toEqual(['course', 'challenge']);
+  });
+
+  it('lights one block at a time: the level picked, or the challenge', () => {
+    start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done() } } });
+    expect(named()).toBe('at heel');
+    // A padlocked level says what opens it. A level that is open needs no words: its tag carries the rest.
+    fireEvent.click(levels()[3]!);
+    expect(named()).toBe(`after dark${en.locked(3)}`);
+    fireEvent.click(levels()[0]!);
+    expect(named()).toBe('first words');
+    expect(card().classList.contains('is-picked')).toBe(false);
+    // The challenge picked: its card is lit, and the course steps back to the level still to earn.
+    fireEvent.click(card());
+    expect(card().classList.contains('is-picked')).toBe(true);
+    expect(course().classList.contains('is-live')).toBe(false);
+    expect(named()).toBe('at heel');
+    expect(levels().some((level) => level.checked)).toBe(false);
+    fireEvent.click(levels()[1]!);
+    expect(course().classList.contains('is-live')).toBe(true);
+    expect(card().classList.contains('is-picked')).toBe(false);
+  });
+
+  it('never starts a padlocked level from the 18+ door: the next one to earn starts in its place', () => {
+    const { store } = start();
+    // A first visit sees the five levels, so it can pick one that is still shut.
+    fireEvent.click(levels()[3]!);
+    expect(named()).toBe(`after dark${en.locked(3)}`);
+    enter();
+    expect(document.querySelector('.meta')!.textContent).toBe(`${en.level(1)}0:00`);
+    expect(asked('en', 'fr').row.round).toBe(1);
+    expect(store.get().best).toEqual({});
+  });
+
+  it('starts the level picked from the 18+ door when it is open', () => {
+    start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'fr:2': done() } } });
+    fireEvent.click(levels()[0]!);
+    enter();
+    expect(document.querySelector('.meta')!.textContent).toBe(`${en.level(1)}0:00`);
+  });
+
+  it('starts the next level to earn, not the padlocked one, for a player who comes back', () => {
+    start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'fr:2': done() } } });
+    fireEvent.click(levels()[4]!);
+    enter();
+    expect(document.querySelector('.meta')!.textContent).toBe(`${en.level(3)}0:00`);
+  });
+
+  it('puts the challenge first for a launch that followed a duel link, whatever is picked then', () => {
+    start({ challenge: { langs: ['fr'], pairs: 40, name: 'Rex' } });
+    expect(order()).toEqual(['challenge', 'course']);
+    expect(card().classList.contains('is-picked')).toBe(true);
+    expect(cardSays()).toBe(`barks challenge, ${en.z.challenge('Rex', 40)}, Français`);
+    fireEvent.click(levels()[0]!);
+    expect(order()).toEqual(['challenge', 'course']);
+    expect(course().classList.contains('is-live')).toBe(true);
+  });
+
+  it('keeps the course on the last level once the five are done and the challenge is what comes next', () => {
+    start({ saved: { played: true, known: 'en', target: 'fr', best: Object.fromEntries([1, 2, 3, 4, 'fetch'].map((d) => [`fr:${d}`, done()])) } });
+    expect(card().classList.contains('is-picked')).toBe(true);
+    expect(named()).toBe('fetch');
+    expect(course().classList.contains('is-live')).toBe(false);
+  });
+
   it('always shows the barks challenge, and says in one line why it is padlocked', () => {
     start();
     expect(card().getAttribute('aria-disabled')).toBe('true');
@@ -585,7 +665,7 @@ describe('home', () => {
     fireEvent.click(button(en.exit));
     expect(card().getAttribute('aria-disabled')).toBe('false');
     // Open: what it is, and the flag of every language it mixes.
-    expect(cardSays()).toBe(`barks challenge, ${en.z.sub}, Français`);
+    expect(cardSays()).toBe(`barks challenge, ${en.z.playShare}, Français`);
     expect(card().querySelector('.padlock')).toBeNull();
   });
 
@@ -635,22 +715,19 @@ describe('home', () => {
     expect(document.documentElement.lang).toBe('de');
   });
 
-  it('shows the leash and the saved line only after a first play, and resets on a second tap without unmuting', () => {
+  it('shows the motto on a first visit only, and resets on a second tap without unmuting', () => {
     const { store, sfx } = start();
-    expect(screen.queryByRole('group', { name: en.path })).toBeNull();
-    expect(screen.getByText(en.joke('fr'))).toBeTruthy();
+    expect(screen.getByText(en.tagline)).toBeTruthy();
     enter();
     playRound('en', 'fr');
     fireEvent.click(button(en.exit));
-    expect(screen.getByRole('group', { name: en.path })).toBeTruthy();
-    expect(screen.queryByText(en.joke('fr'))).toBeNull();
-    expect(screen.getByText(en.saved)).toBeTruthy();
+    expect(screen.queryByText(en.tagline)).toBeNull();
     fireEvent.click(button(en.reset));
     expect(store.get().best['fr:1']).toBeTruthy();
     fireEvent.click(button(en.resetSure));
     expect(screen.getByText(en.resetDone)).toBeTruthy();
     expect(store.get()).toMatchObject({ best: {}, played: false, sound: false, barks: null });
-    expect(screen.queryByRole('group', { name: en.path })).toBeNull();
+    expect(screen.getByText(en.tagline)).toBeTruthy();
     expect(sfx.setEnabled).not.toHaveBeenCalledWith(true);
   });
 
