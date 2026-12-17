@@ -7,7 +7,7 @@ import { PERFECT, PRAISE, STREAK_PRAISE } from '../src/data/praise.ts';
 import { DECKS, PHRASES, ROW_IDS, STAGES } from '../src/data/vocab.ts';
 import { ENDONYM, HTML_LANG, LANGS, lead, nextLang, upper, type Lang } from '../src/i18n/lang.ts';
 import { STRINGS, levelOf } from '../src/i18n/strings.ts';
-import { BARKS, GAME_NAME, GAME_SHORT, GAME_STAMP, boutiqueLink, profileLink } from '../src/links.ts';
+import { CHALLENGE, GAME_NAME, GAME_SHORT, GAME_STAMP, boutiqueLink, profileLink } from '../src/links.ts';
 import { ROOM, STRIKE, badgeOf, flagSpots } from '../src/share/badge.ts';
 import { challengePath, challengeUrl, parseChallenge, verdictOf } from '../src/share/challenge.ts';
 import { claimOf, flagsOf, outcomeOf, postText, scoreLine, xComposerUrl, type BarksResult, type RoundResult } from '../src/share/text.ts';
@@ -16,12 +16,12 @@ const round = (over: Partial<RoundResult> = {}): RoundResult => ({ kind: 'round'
 const barks = (over: Partial<BarksResult> = {}): BarksResult => ({ kind: 'barks', known: 'en', langs: ['fr', 'de', 'it'], pairs: 47, rival: null, ...over });
 
 describe('the name', () => {
-  it('is Good Boys Club Academy, and the last level is barks', () => {
+  it('is Good Boys Club Academy, and the score to share is the barks challenge', () => {
     expect(GAME_NAME).toBe('Good Boys Club Academy');
     expect(GAME_STAMP).toBe('ACADEMY');
     expect(GAME_SHORT.length).toBeLessThanOrEqual(12);
-    expect(BARKS).toBe('BARKS');
-    for (const lang of LANGS) expect(STRINGS[lang].stage('barks').toLowerCase()).toBe('barks');
+    expect(CHALLENGE).toBe('barks challenge');
+    for (const lang of LANGS) expect(STRINGS[lang].stage('barks').toLowerCase()).toBe(CHALLENGE);
   });
 });
 
@@ -65,7 +65,7 @@ describe('who wins', () => {
 describe('the post', () => {
   it('is the barks score: the name, the pairs, the flags, one link', () => {
     expect(postText(barks(), ['fr', 'de', 'it']).split('\n')).toEqual([
-      'Good Boys Club · barks · 47',
+      'Good Boys Club · barks challenge · 47',
       '🇫🇷🇩🇪🇮🇹',
       '47 pairs before the leash ran out. keep up:',
       'https://barks.goodboys.club/c/?s=47&l=fr.de.it',
@@ -101,13 +101,16 @@ describe('the post', () => {
 describe('the badge', () => {
   const height = (width: number) => (width * 2) / 3;
 
-  it('reads top to bottom: the name, barks, the pairs, then the flags struck on the plate', () => {
+  it('reads top to bottom: the name, barks challenge, the pairs, then the flags struck on the plate', () => {
     const badge = badgeOf(barks(), 'Rex', ['fr']);
-    expect(badge.stamps.map((s) => s.text)).toEqual(['REX', 'BARKS', '47']);
+    expect(badge.stamps.map((s) => s.text)).toEqual(['REX', 'BARKS CHALLENGE', '47']);
     expect(badge.flags.map((f) => f.lang)).toEqual(['fr', 'de', 'it']);
     expect(badge.strike).toBeNull();
     expect(badge.polished).toBe(false);
-    expect(badgeOf(barks(), '', []).stamps.map((s) => s.text)).toEqual(['BARKS', '47']);
+    // Without a name the two words take a line each, and no two lines share a height.
+    const bare = badgeOf(barks(), '', []).stamps;
+    expect(bare.map((s) => s.text)).toEqual(['BARKS', 'CHALLENGE', '47']);
+    expect(new Set(bare.map((s) => s.y)).size).toBe(3);
   });
 
   it('is struck the same way for a level, with its score', () => {
@@ -233,7 +236,7 @@ describe('twelve languages', () => {
       const said = [
         ...LANGS.flatMap((l) => [t.joke(l), t.cue('sir', l), t.cue('pup', l), t.cueBark(l), t.cueBuild(l), t.barkQuestion(l), t.thatIs(l), t.nowIn(l),
           ...DECKS.map((deck) => t.reward(deck, l))]),
-        ...STAGES.flatMap((s) => [t.stage(s), t.level(s), t.start(s), t.locked(s), ...(s === 1 ? [] : [t.intro(s)])]),
+        ...STAGES.flatMap((s) => [t.stage(s), t.level(s), t.start(s), t.locked(s), ...(s === 1 || s === 'barks' ? [] : [t.intro(s)])]),
         ...[0, 1, 2, 3, 5, 12, 21, 22, 47, 101].flatMap((n) => [t.pairs(n), t.bestPairs(n), t.z.end(n), t.z.challenge(n), t.share.zClaim(n), t.progress(n), t.reviewsLeft(n)]),
         ...(['won', 'tied', 'lost'] as const).flatMap((v) => [t.z.verdict(v, 47, 30), t.z.stamp[v]]),
         t.best('6/7 · 0:48'), t.scoreIn('6/7', '0:48'), t.progressOf(2, 5),
@@ -245,7 +248,11 @@ describe('twelve languages', () => {
       }
       expect(t.intro(1)).toBe('');
       expect(t.level(2)).toContain(String(levelOf(2)));
-      expect(t.level('barks')).toContain('6');
+      // The challenge is no level: it wears its name, never a number.
+      expect(t.intro('barks')).toBe('');
+      expect(t.level('barks')).toBe(t.stage('barks'));
+      expect(t.start('barks')).toBe(t.stage('barks'));
+      expect(t.showOff).toBe(t.share.title);
       expect(t.enterSound).toContain('18');
       expect(t.enterMuted).toContain('18');
     }

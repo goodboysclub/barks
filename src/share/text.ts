@@ -4,7 +4,7 @@ import { clock } from '../game/stopwatch.ts';
 import type { Best } from '../game/storage.ts';
 import { LANGS, lead, type Lang } from '../i18n/lang.ts';
 import { STRINGS } from '../i18n/strings.ts';
-import { SHARE_NAME } from '../links.ts';
+import { CHALLENGE, SHARE_NAME } from '../links.ts';
 import { challengeUrl, verdictOf, type Verdict } from './challenge.ts';
 
 /** A level just finished. Shown on its reward, never posted. */
@@ -53,7 +53,7 @@ export const dareOf = (result: BarksResult): string => STRINGS[result.known].sha
 
 export function postText(result: BarksResult, spoken: readonly Lang[]): string {
   return [
-    `${SHARE_NAME} · barks · ${result.pairs}`,
+    `${SHARE_NAME} · ${CHALLENGE} · ${result.pairs}`,
     flagsOf(result, spoken).map((lang) => FLAG_EMOJI[lang]).join(''),
     lead(claimOf(result), dareOf(result), result.known),
     challengeUrl(result),

@@ -5,6 +5,7 @@ export const CheckIcon = () => <svg {...base} strokeWidth={3}><path d="M4 12.5l5
 export const RingIcon = () => <svg {...base} strokeWidth={3}><circle cx="12" cy="12" r="7" /></svg>;
 export const SwapIcon = () => <svg {...base}><path d="M4 8h15l-4-4M20 16H5l4 4" /></svg>;
 export const PlusIcon = () => <svg {...base}><path d="M12 5v14M5 12h14" /></svg>;
+export const ChevronIcon = () => <svg {...base} strokeWidth={2.5}><path d="M9 5l7 7-7 7" /></svg>;
 export const SoundIcon = ({ on }: { on: boolean }) => (
   <svg {...base}>
     <path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" />
