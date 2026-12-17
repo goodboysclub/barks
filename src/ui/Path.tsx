@@ -18,11 +18,11 @@ interface Props {
   onSelect?(stage: Stage): void;
 }
 
-/** What a level shows under its name: the best run, or what it is waiting for. */
-function noteOf(t: Strings, saved: Saved, known: Lang, target: Lang, stage: DeckId): string {
+/** What a level shows next to its name: the best run, or what it is waiting for. A level ready to play says nothing more. */
+function noteOf(t: Strings, saved: Saved, known: Lang, target: Lang, stage: DeckId): string | null {
   if (!isOpen(saved, known, target, stage)) return t.locked(gateOf(stage) ?? 1);
   const best = bestOf(saved, target, stage);
-  return best ? t.best(scoreLine(best)) : t.unplayed;
+  return best ? t.best(scoreLine(best)) : null;
 }
 
 /** The five levels in a row, each one played, waiting, or padlocked. The challenge has its own card. */
@@ -52,8 +52,7 @@ export function Path({ t, saved, known, target, selected, opened = [], onSelect 
         {selected !== 'barks' && (
           <>
             <strong>{t.level(selected)}</strong>
-            {/* A level still to play says nothing more: its name is enough. */}
-            {(bestOf(saved, target, selected) || !isOpen(saved, known, target, selected)) && <span>{noteOf(t, saved, known, target, selected)}</span>}
+            {noteOf(t, saved, known, target, selected) && <span>{noteOf(t, saved, known, target, selected)}</span>}
           </>
         )}
       </p>

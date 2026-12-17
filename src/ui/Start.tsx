@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TAG_WIDE } from '../brand/tag.ts';
 import { DECKS, type Stage } from '../data/vocab.ts';
 import { cleared, gateOf, started, type Saved } from '../game/storage.ts';
+import { Gift } from './Gift.tsx';
 import { ENDONYM, HTML_LANG, type Lang } from '../i18n/lang.ts';
 import type { Strings } from '../i18n/strings.ts';
 import { GAME_NAME, GAME_STAMP } from '../links.ts';
@@ -56,7 +57,17 @@ export function Start(props: Props) {
     if (focusOnMount) heading.current?.focus({ preventScroll: true });
   }, [focusOnMount]);
 
+  // The languages in progress sit on one row that slides sideways: the one being learned is brought into view.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = row.current;
+    const chip = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (strip && chip) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
+  }, [target]);
+
   const mine = started(saved);
+  // Five levels done in any language: the treat stays within reach.
+  const treat = mine.some((lang) => cleared(saved, lang) === DECKS.length);
   const withSound = { label: t.enterSound, run: () => props.onEnter(true) };
   const muted = { label: t.enterMuted, run: () => props.onEnter(false) };
   // The entry taken last time comes first.
@@ -98,7 +109,7 @@ export function Start(props: Props) {
             <LangButton label={t.teachMe} lang={target} onClick={() => setPicking('target')} />
           </div>
           {saved.played && (
-            <div className="mine" role="group" aria-label={t.yourLangs}>
+            <div ref={row} className="mine" role="group" aria-label={t.yourLangs}>
               {mine.filter((lang) => lang !== known).map((lang) => (
                 <button key={lang} type="button" className="mine-lang" aria-pressed={lang === target} onClick={() => props.onTarget(lang)}>
                   <Flag lang={lang} />
@@ -125,6 +136,7 @@ export function Start(props: Props) {
         />
 
         <div className="foot">
+          {treat && <Gift t={t} placement="home" />}
           <Outside placement="home" />
           {/* What is kept, and the way to wipe it: once in, so the way in stays short. */}
           {saved.played && adult && (

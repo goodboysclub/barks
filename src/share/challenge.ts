@@ -15,8 +15,11 @@ export type Verdict = 'won' | 'tied' | 'lost';
 /** One static page serves every duel: the numbers travel in the query. */
 export const CHALLENGE_PAGE = '/c/';
 
+/** A link names three languages at most: it stays short, and a newcomer is not thrown into eleven at once. */
+export const LINK_LANGS = 3;
+
 export const challengePath = ({ pairs, langs, name }: Challenge): string =>
-  `${CHALLENGE_PAGE}?s=${pairs}&l=${langs.join('.')}${name ? `&n=${encodeURIComponent(name)}` : ''}`;
+  `${CHALLENGE_PAGE}?s=${pairs}&l=${langs.slice(0, LINK_LANGS).join('.')}${name ? `&n=${encodeURIComponent(name).replace(/%20/g, '+')}` : ''}`;
 export const challengeUrl = (challenge: Challenge) => `${SITE_URL}${challengePath(challenge)}`;
 
 export function parseChallenge(pathname: string, search = ''): Challenge | null {

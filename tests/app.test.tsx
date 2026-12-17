@@ -259,7 +259,8 @@ describe('a round', () => {
     expect(store.get().best['fr:1']).toMatchObject({ score: 5 });
     fireEvent.click(button(en.again));
     playRound('en', 'fr', [0, 1, 2]);
-    expect(screen.getByText(en.saved)).toBeTruthy();
+    // Not a record: the result says nothing more.
+    expect(document.querySelector('.reward .badge')).toBeNull();
     expect(screen.queryByText(en.newBest)).toBeNull();
     expect(store.get().best['fr:1']).toMatchObject({ score: 5 });
     fireEvent.click(button(en.again));
@@ -414,7 +415,7 @@ describe('levels', () => {
     expect(stops).toHaveLength(5);
     expect(stops.map((s) => s.checked)).toEqual([false, true, false, false, false]);
     expect(path.querySelectorAll('.padlock')).toHaveLength(3);
-    expect(stops[0]!.parentElement!.textContent).toContain('best 4/7 · 0:30');
+    expect(stops[0]!.parentElement!.textContent).toContain('best: 4/7 · 0:30');
     enter();
     fireEvent.keyDown(window, { key: 'Escape' });
     fireEvent.click(within(screen.getByRole('group', { name: en.path })).getAllByRole('radio')[3]!);
@@ -521,14 +522,15 @@ describe('barks', () => {
   it('opens straight from a duel link, names who to beat, and gives a verdict', async () => {
     // A newcomer has no language of his own yet: he plays on the sender's.
     const { store } = start({ challenge: { langs: ['en', 'de', 'el'], pairs: 2, name: 'Rex' } });
-    expect(screen.getByText('REX matched 2 pairs. your turn.')).toBeTruthy();
+    expect(screen.getByText('REX got 2 pairs. your turn.')).toBeTruthy();
     enter();
     expect(screen.getByText(en.z.challenge('Rex', 2))).toBeTruthy();
     expect(new Set(column('last').map((b) => b.lang)).has('en')).toBe(false);
     for (let i = 0; i < 3; i += 1) matchPair('en');
     await runOut();
-    expect(heading().textContent).toBe('you won.');
-    expect(screen.getByText('you 3 · REX 2')).toBeTruthy();
+    // Two short lines: the verdict, and the score that was to beat.
+    expect(heading().textContent).toBe('you won!');
+    expect(screen.getByText('REX: 2')).toBeTruthy();
     expect(store.get().barks).toEqual({ pairs: 3, langs: ['de', 'el'] });
     expect(document.querySelector('.tag-reward')!.getAttribute('aria-label')).toBe('barks challenge, 3, WINNER, Deutsch, Ελληνικά');
   });
@@ -538,8 +540,8 @@ describe('barks', () => {
       challenge: { langs: ['ja'], pairs: 2, name: '' },
       saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'de:1': done(), 'el:1': done() } },
     });
-    // No name in the link: the sender is "a good boy", never "someone".
-    expect(screen.getByText('a good boy matched 2 pairs. your turn.')).toBeTruthy();
+    // No name in the link: only the score to beat, never "someone".
+    expect(screen.getByText('2 pairs to beat. your turn.')).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/someone/i);
     enter();
     const mixed = new Set(column('last').map((b) => b.lang));
@@ -555,9 +557,11 @@ describe('barks', () => {
     enter();
     matchPair('en');
     await runOut();
-    expect(heading().textContent).toBe('not this time. again?');
-    expect(screen.getByText('you 1 · a good boy 40')).toBeTruthy();
-    expect([...document.querySelectorAll('.choices button')].map((b) => b.textContent).slice(0, 2)).toEqual([en.showOff, en.again]);
+    // Behind: no verdict, no stamp. His own score, the one to beat, and the rematch first.
+    expect(heading().textContent).toBe('1 pair. good boy.');
+    expect(screen.getByText('to beat: 40')).toBeTruthy();
+    expect(document.querySelector('.tag-reward')!.getAttribute('aria-label')).toBe('barks challenge, 1, Français');
+    expect([...document.querySelectorAll('.choices button')].map((b) => b.textContent).slice(0, 2)).toEqual([en.again, en.showOff]);
   });
 });
 
@@ -725,7 +729,28 @@ describe('the reward', () => {
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(document.querySelector('.reward')).toBeTruthy();
     fireEvent.click(button(en.showOff));
-    expect(document.querySelector('.share-text')!.textContent).toContain('&n=good%20boy%20rex');
+    expect(document.querySelector('.share-text')!.textContent).toContain('&n=good+boy+rex');
+  });
+
+  it('gives the treat once the five levels of a language are done, and keeps it on the home screen', () => {
+    const write = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
+    start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'fr:2': done(), 'fr:3': done(), 'fr:4': done() } } });
+    // Four levels of five: nothing yet.
+    expect(document.querySelector('.gift')).toBeNull();
+    enter();
+    playRound('en', 'fr');
+    expect(screen.getByText(en.gift.earned)).toBeTruthy();
+    const gift = document.querySelector<HTMLAnchorElement>('.gift')!;
+    expect(gift.textContent).toBe('15% off the QR Padlock + Heavy Chaincode BARKS15');
+    expect(gift.href).toBe('https://boutique.goodboys.club/products/bundle-qr-padlock-heavy-chain?utm_source=barks&utm_medium=referral&utm_campaign=barks&utm_content=gift_reward');
+    expect([gift.target, gift.rel]).toEqual(['_blank', 'noopener noreferrer']);
+    // The link is a plain one: the tap also copies the code.
+    gift.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(gift);
+    expect(write).toHaveBeenCalledWith('BARKS15');
+    fireEvent.click(button(en.exit));
+    expect(new URL(document.querySelector<HTMLAnchorElement>('.start .gift')!.href).searchParams.get('utm_content')).toBe('gift_home');
   });
 
   it('asks no name after a level: only the challenge is shared', () => {

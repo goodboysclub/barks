@@ -8,6 +8,7 @@ import type { Strings } from '../i18n/strings.ts';
 import { badgeOf } from '../share/badge.ts';
 import { outcomeOf, type Result } from '../share/text.ts';
 import { BrandLabel } from './Brand.tsx';
+import { Gift } from './Gift.tsx';
 import { CheckIcon, CloseIcon } from './Icons.tsx';
 import { Outside } from './Outside.tsx';
 import { SharePanel } from './SharePanel.tsx';
@@ -23,10 +24,10 @@ interface Props {
   readonly next: { readonly stage: Stage; readonly target: Lang; readonly another: boolean } | null;
   /** Languages the player barks in: their flags are struck on the badge. */
   readonly spoken: readonly Lang[];
-  /** Best challenge run on this device, this one included. */
-  readonly best: number | undefined;
   /** As typed: it goes on the badge and in the link, trimmed. */
   readonly name: string;
+  /** The five levels of this language are done: the treat is shown. */
+  readonly gift: boolean;
   readonly sound: boolean;
   onSound(): void;
   onName(name: string): void;
@@ -66,20 +67,21 @@ export function Reward(props: Props) {
   const title = result.kind === 'barks' ? t.stage('barks') : ENDONYM[result.target];
   const score = result.kind === 'barks' ? String(result.pairs) : `${result.score}/7`;
   const verdict = result.kind === 'barks' ? outcomeOf(result) : null;
-  // One line says it all: the duel's verdict, the pairs matched, or the level's score and time.
+  // One line says it all: the level's score and time, a duel won or tied, or the pairs matched.
   const line = result.kind === 'round' ? t.scoreIn(`${result.score}/7`, clock(result.seconds))
-    : verdict ? t.z.verdict[verdict] : t.z.done(result.pairs);
-  const versus = result.kind === 'barks' && verdict ? t.z.versus(result.rivalName ?? '', result.pairs, result.rival!) : null;
-  const kept = props.improved ? t.newBest
-    : result.kind === 'barks' && props.best !== undefined ? t.bestPairs(props.best) : t.saved;
+    : verdict && verdict !== 'lost' ? t.z.verdict[verdict] : t.z.done(result.pairs);
+  // In a duel, the score that was to beat goes right under it.
+  const versus = result.kind === 'barks' && verdict ? t.z.versus(result.rivalName ?? '', result.rival!) : null;
 
   const again = { label: t.again, run: props.onAgain, look: '' };
+  const share = { label: t.showOff, run: () => setSharing(true), look: '' };
   const onward = next && { label: next.another ? t.nowIn(next.target) : t.nextLevel, run: props.onNext, look: '' };
   const barks = { label: props.barksFresh ? `${t.stage('barks')} · ${t.unlocked}` : t.stage('barks'), run: props.onBarks, look: 'is-challenge' };
   // The challenge is the one result with a card to share. A level leads on to the next, with the challenge one tap away;
   // once a language has no level left, the challenge comes first.
+  // Behind in a duel, the rematch comes first.
   const order = result.kind === 'barks'
-    ? [{ label: t.showOff, run: () => setSharing(true), look: '' }, again, onward]
+    ? verdict === 'lost' ? [again, share, onward] : [share, again, onward]
     : next && !next.another ? [onward, barks, again] : [barks, onward, again];
   const [first, second, third] = order.filter((action) => action !== null);
 
@@ -107,8 +109,15 @@ export function Reward(props: Props) {
       <div className="verdict">
         <h1 ref={heading} tabIndex={-1}>{line}</h1>
         {versus && <p className="versus">{versus}</p>}
-        <p className={props.improved ? 'badge is-new' : 'badge'}><CheckIcon />{kept}</p>
+        {props.improved && <p className="badge is-new"><CheckIcon />{t.newBest}</p>}
       </div>
+
+      {props.gift && result.kind === 'round' && (
+        <div className="treat">
+          <p>{t.gift.earned}</p>
+          <Gift t={t} placement="reward" />
+        </div>
+      )}
 
       {/* Only the challenge is shared, so only the challenge asks who is playing. */}
       {result.kind === 'barks' && <NameField t={t} name={props.name} onName={props.onName} />}
@@ -126,15 +135,15 @@ export function Reward(props: Props) {
   );
 }
 
-/** Asked in plain words, saved as it is typed: the badge above wears it at once, and the link carries it. */
+/** One field, saved as it is typed: the badge above wears the name at once, and the link carries it. */
 function NameField({ t, name, onName }: { t: Strings; name: string; onName: (name: string) => void }) {
   const id = useId();
   return (
     <div className="name">
-      <label htmlFor={id}>{t.nameAsk}</label>
+      <label className="sr-only" htmlFor={id}>{t.nameAsk}</label>
       <input
         id={id}
-        placeholder={t.nameLabel}
+        placeholder={t.nameAsk}
         value={name}
         maxLength={NAME_MAX * 2}
         autoComplete="off"

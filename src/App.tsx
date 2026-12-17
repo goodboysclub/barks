@@ -4,7 +4,7 @@ import type { Voice } from './audio/voice.ts';
 import { DECKS, STAGES, type DeckId, type Stage } from './data/vocab.ts';
 import { createRound, scoreOf, type RoundState } from './game/round.ts';
 import type { Rng } from './game/rng.ts';
-import { isOpen, nextUp, spoken, barkLangs, type Saved, type Store } from './game/storage.ts';
+import { barkLangs, cleared, isOpen, nextUp, spoken, type Saved, type Store } from './game/storage.ts';
 import { createBarks, type BarksState } from './game/barks.ts';
 import { HTML_LANG, LANGS, defaultTarget, detectKnown, type Lang } from './i18n/lang.ts';
 import { STRINGS } from './i18n/strings.ts';
@@ -186,8 +186,8 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
         improved={view.improved}
         next={next}
         spoken={spoken(saved)}
-        best={saved.barks?.pairs}
         name={saved.name}
+        gift={result.kind === 'round' && cleared(saved, result.target) === DECKS.length}
         sound={saved.sound}
         onSound={toggleSound}
         onName={(name) => setSaved(store.update({ name }))}

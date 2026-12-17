@@ -64,7 +64,8 @@ export function flagSpots(langs: readonly Lang[], bottom: number, tight = false)
 function strikeOf(result: Result): Strike | null {
   if (result.kind === 'round') return result.score === 7 ? { text: PERFECT[result.target], good: true, lang: result.target } : null;
   const verdict = outcomeOf(result);
-  return verdict ? { text: STRINGS[result.known].z.stamp[verdict], good: verdict === 'won', lang: result.known } : null;
+  // Falling behind strikes nothing: the badge keeps the score, and nothing else.
+  return verdict && verdict !== 'lost' ? { text: STRINGS[result.known].z.stamp[verdict], good: verdict === 'won', lang: result.known } : null;
 }
 
 /** A level's badge is headed by its language, under the pup's name when there is one. */

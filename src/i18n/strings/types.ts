@@ -1,9 +1,11 @@
 import type { Meaning } from '../../data/praise.ts';
 import { STAGES, type Speaker, type Stage } from '../../data/rows.ts';
 import { LANGS, typo, upper, type Lang } from '../lang.ts';
+import { GIFT } from '../../links.ts';
 
 export type Verdict = 'won' | 'tied' | 'lost';
-type Verdicts = Record<Verdict, string>;
+/** A duel has words for a win and for a tie. Falling behind is told by the two scores alone. */
+type Verdicts = Record<Exclude<Verdict, 'lost'>, string>;
 type StageKey = `${Stage}`;
 
 /**
@@ -43,7 +45,6 @@ export interface Dict {
   readonly best: string;
   readonly bestPairs: string;
   readonly newBest: string;
-  readonly unplayed: string;
   readonly locked: string;
   readonly progressOf: string;
   readonly exit: string;
@@ -91,18 +92,22 @@ export interface Dict {
     /** The heading of the result: "47 pairs. good boy." */
     readonly done: string;
     readonly leash: string;
-    /** Who sent a duel link without a name: "a good boy". Always the subject of its sentence. */
-    readonly anon: string;
+    /** A duel link without a name: "47 pairs to beat. your turn." */
+    readonly challengeAnon: string;
+    /** "REX got 47 pairs. your turn." */
     readonly challenge: string;
     readonly verdict: Verdicts;
-    /** "you 52 · REX 47" */
+    /** The other score, under the result: "REX: 47". */
     readonly versus: string;
+    /** The same without a name: "to beat: 47". */
+    readonly toBeat: string;
     /** Struck on the badge after a duel. */
     readonly stamp: Verdicts;
   };
-  /** Asked above the name field, in the handler's voice. */
+  /** Written in the empty name field. */
   readonly nameAsk: string;
-  readonly nameLabel: string;
+  /** The treat for finishing a language: `{product}` and `{code}` are the same in every language. */
+  readonly gift: { readonly earned: string; readonly offer: string; readonly code: string; readonly copied: string };
   readonly showOff: string;
   readonly share: {
     readonly title: string;
@@ -147,7 +152,6 @@ export interface Strings {
   best(score: string): string;
   bestPairs(n: number): string;
   newBest: string;
-  unplayed: string;
   /** `first` is the level to finish before this one opens. */
   locked(first: Stage): string;
   progressOf(done: number, total: number): string;
@@ -197,11 +201,12 @@ export interface Strings {
     /** `name` is empty when the sender gave none. */
     challenge(name: string, pairs: number): string;
     verdict: Verdicts;
-    versus(name: string, mine: number, theirs: number): string;
+    /** The score that was to beat, with the sender's name when there is one. */
+    versus(name: string, theirs: number): string;
     stamp: Verdicts;
   };
   nameAsk: string;
-  nameLabel: string;
+  gift: { earned: string; offer: string; code: string; copied: string };
   showOff: string;
   share: {
     title: string;
@@ -245,8 +250,8 @@ export function build(d: Dict): Strings {
   const plain = <T extends object>(part: T): T =>
     Object.fromEntries(Object.entries(part).map(([key, value]) => [key, typeof value === 'string' ? say(value) : value])) as T;
   const top = plain(d);
-  // A name reads as it is stamped on the badge: in capitals. Without one, the sender is "a good boy".
-  const who = (name: string) => (name ? upper(name, d.lang) : d.z.anon);
+  // A name reads as it is stamped on the badge: in capitals.
+  const who = (name: string) => upper(name, d.lang);
   return {
     ...top,
     gloss: d.gloss,
@@ -272,10 +277,16 @@ export function build(d: Dict): Strings {
     z: {
       ...plain(d.z),
       done: (n) => say(d.z.done, { pairs: d.pairs(n) }),
-      challenge: (name, n) => say(d.z.challenge, { name: who(name), pairs: d.pairs(n) }),
+      challenge: (name, n) => (name ? say(d.z.challenge, { name: who(name), pairs: d.pairs(n) }) : say(d.z.challengeAnon, { pairs: d.pairs(n) })),
       verdict: plain(d.z.verdict),
-      versus: (name, a, b) => say(d.z.versus, { name: who(name), a, b }),
+      versus: (name, b) => (name ? say(d.z.versus, { name: who(name), b }) : say(d.z.toBeat, { b })),
       stamp: plain(d.z.stamp),
+    },
+    gift: {
+      earned: say(d.gift.earned),
+      offer: say(d.gift.offer, GIFT),
+      code: say(d.gift.code, GIFT),
+      copied: say(d.gift.copied, GIFT),
     },
     share: {
       ...plain(d.share),

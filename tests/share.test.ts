@@ -30,12 +30,14 @@ describe('duel links', () => {
     expect(challengePath({ ...barks(), name: '' })).toBe('/c/?s=47&l=fr.de.it');
     expect(challengeUrl({ pairs: 3, langs: ['zh'], name: '' })).toBe('https://barks.goodboys.club/c/?s=3&l=zh');
     // The name the sender chose to show travels with them.
-    expect(challengeUrl({ pairs: 3, langs: ['zh'], name: 'Good Boy' })).toBe('https://barks.goodboys.club/c/?s=3&l=zh&n=Good%20Boy');
+    expect(challengeUrl({ pairs: 3, langs: ['zh'], name: 'Good Boy' })).toBe('https://barks.goodboys.club/c/?s=3&l=zh&n=Good+Boy');
+    // Three languages at most: the link stays short, and a newcomer is not thrown into eleven at once.
+    expect(challengePath({ pairs: 9, langs: [...LANGS], name: '' })).toBe('/c/?s=9&l=en.fr.de');
   });
 
   it('come back as they left', () => {
     for (const sent of [
-      { langs: ['fr', 'el', 'ja'] as Lang[], pairs: 112, name: '' }, { langs: [...LANGS], pairs: 0, name: 'REX' },
+      { langs: ['fr', 'el', 'ja'] as Lang[], pairs: 112, name: '' }, { langs: ['en', 'fr', 'de'] as Lang[], pairs: 0, name: 'GOOD BOY REX' },
       { langs: ['pl'] as Lang[], pairs: 999, name: 'Рекс & Co' }, { langs: ['zh'] as Lang[], pairs: 7, name: '小狗 #1' },
     ]) {
       const url = new URL(challengeUrl(sent));
@@ -133,10 +135,10 @@ describe('the badge', () => {
     expect(perfect.polished).toBe(true);
   });
 
-  it('takes a second strike after a duel', () => {
+  it('takes a second strike after a duel won or tied, and none when behind', () => {
     expect(badgeOf(barks({ rival: 12 }), '', []).strike).toEqual({ text: 'WINNER', good: true, lang: 'en' });
-    expect(badgeOf(barks({ rival: 47 }), '', []).strike).toMatchObject({ text: 'SIDE BY SIDE', good: false });
-    expect(badgeOf(barks({ rival: 90 }), '', []).strike).toMatchObject({ text: 'AGAIN, PUP', good: false });
+    expect(badgeOf(barks({ rival: 47 }), '', []).strike).toMatchObject({ text: 'TIE', good: false });
+    expect(badgeOf(barks({ rival: 90 }), '', []).strike).toBeNull();
   });
 
   it('keeps every flag, the score and the strike inside the plate without touching', () => {
@@ -248,8 +250,8 @@ describe('twelve languages', () => {
         ...LANGS.flatMap((l) => [t.joke(l), t.cue('sir', l), t.cue('pup', l), t.cueBark(l), t.cueBuild(l), t.barkQuestion(l), t.thatIs(l), t.nowIn(l)]),
         ...STAGES.flatMap((s) => [t.stage(s), t.level(s), t.start(s), t.locked(s), ...(s === 1 || s === 'barks' ? [] : [t.intro(s)])]),
         ...[0, 1, 2, 3, 5, 12, 21, 22, 47, 101].flatMap((n) => [t.pairs(n), t.bestPairs(n), t.z.done(n), t.z.challenge('', n), t.z.challenge('Rex', n), t.share.zClaim(n), t.progress(n), t.reviewsLeft(n)]),
-        ...(['won', 'tied', 'lost'] as const).flatMap((v) => [t.z.verdict[v], t.z.stamp[v]]),
-        t.z.versus('', 47, 30), t.z.versus('Rex', 47, 30), t.z.time, t.nameAsk, t.nameLabel,
+        ...(['won', 'tied'] as const).flatMap((v) => [t.z.verdict[v], t.z.stamp[v]]),
+        t.z.versus('', 30), t.z.versus('Rex', 30), t.z.time, t.nameAsk, t.gift.earned, t.gift.offer, t.gift.code, t.gift.copied,
         t.best('6/7 · 0:48'), t.scoreIn('6/7', '0:48'), t.progressOf(2, 5),
         t.share.zClaimWon(47, 30), t.share.zDare, t.tagline, t.enterSound, t.enterMuted, t.saved, t.yourLangs,
       ];
