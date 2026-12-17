@@ -462,8 +462,9 @@ h1:focus, h2:focus { outline: none; }
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 56px;
-  padding: 8px 12px 8px 14px;
+  min-height: 64px;
+  padding-right: 12px;
+  overflow: hidden;
   background: var(--recess);
   border: 1px solid var(--gbc);
   border-radius: 4px;
@@ -471,18 +472,39 @@ h1:focus, h2:focus { outline: none; }
   text-align: left;
   text-decoration: none;
 }
-.gift img { width: 16px; height: auto; }
-.gift-text { display: grid; gap: 2px; min-width: 0; }
+/* The cut, as big as a price tag. */
+.gift-off {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  padding: 0 12px;
+  background: var(--gbc);
+  color: var(--gbc-ink);
+  font: 700 1.875rem/1 var(--stamp);
+  letter-spacing: 0.01em;
+}
+.gift-text { display: grid; gap: 2px; min-width: 0; padding-block: 8px; }
 .gift-text strong { font: 700 1.25rem/1.05 var(--stamp); letter-spacing: 0.01em; text-wrap: balance; }
-.gift-text span { color: var(--gbc); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.03em; }
 .gift > svg { color: var(--gbc); }
 .treat { display: grid; gap: 8px; margin-top: 18px; }
 .treat p { color: var(--gbc); font-size: 0.9375rem; font-weight: 600; text-align: center; }
 /* The code reads as a coupon. */
-.gift-text span { justify-self: start; margin-top: 3px; padding: 2px 8px; border: 1px dashed var(--gbc); border-radius: 3px; }
-.start .gift { min-height: 44px; padding-block: 5px; }
+.gift-code {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border: 1px dashed var(--gbc);
+  border-radius: 3px;
+  color: var(--gbc);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.start .gift { min-height: 48px; }
+.start .gift-off { font-size: 1.5rem; }
+.start .gift-text { padding-block: 5px; }
 .start .gift-text strong { font-size: 1.0625rem; }
-.start .gift-text span { font-size: 0.8125rem; }
+.start .gift-code { font-size: 0.8125rem; }
 .kept { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; color: var(--dim); font-size: 0.8125rem; }
 .kept .text-button { min-height: 36px; padding: 4px 6px; font-size: 0.8125rem; }
 .wiped:empty { display: none; }
@@ -786,6 +808,9 @@ h1:focus, h2:focus { outline: none; }
   .outside a { font-size: 0.8125rem; }
   /* The two ways in each stay on one line. */
   .start .action-bar :is(.primary, .secondary) { padding-inline: 8px; font-size: clamp(0.875rem, 4.5vw, 1.0625rem); }
+  /* On a narrow phone the home treat stays on two short lines. */
+  .start .gift-off { padding: 0 8px; font-size: 1.25rem; }
+  .start .gift-text strong { font-size: 1rem; }
   /* Room for the longest language names in the slim row. */
   .start.is-compact .lang-button { gap: 0 7px; padding-inline: 8px 6px; }
   .start.is-compact .lang-button .flag { width: 26px; }

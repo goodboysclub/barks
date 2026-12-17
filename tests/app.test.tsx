@@ -742,7 +742,10 @@ describe('the reward', () => {
     playRound('en', 'fr');
     expect(screen.getByText(en.gift.earned)).toBeTruthy();
     const gift = document.querySelector<HTMLAnchorElement>('.gift')!;
-    expect(gift.textContent).toBe('15% off the QR Padlock + Heavy Chaincode BARKS15');
+    // A price tag for the eye, one sentence for a screen reader.
+    expect([...gift.querySelectorAll('[aria-hidden="true"]:not(svg)')].map((e) => e.textContent)).toEqual(['−15%', 'QR Padlock + Heavy Chain']);
+    expect(gift.querySelector('.sr-only')!.textContent).toBe('15% off the QR Padlock + Heavy Chain');
+    expect(gift.querySelector('.gift-code')!.textContent).toBe('code BARKS15');
     expect(gift.href).toBe('https://boutique.goodboys.club/products/bundle-qr-padlock-heavy-chain?utm_source=barks&utm_medium=referral&utm_campaign=barks&utm_content=gift_reward');
     expect([gift.target, gift.rel]).toEqual(['_blank', 'noopener noreferrer']);
     // The link is a plain one: the tap also copies the code.

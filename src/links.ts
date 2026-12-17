@@ -24,6 +24,6 @@ export const boutiqueLink = (placement: Placement) =>
   ({ label: 'Good Boys Club boutique', href: tagged('https://goodboys.club/', placement) }) as const;
 
 /** The treat for finishing a language: one code for the boutique, the same for everyone. It is no secret. */
-export const GIFT = { code: 'BARKS15', product: 'QR Padlock + Heavy Chain' } as const;
+export const GIFT = { code: 'BARKS15', off: '−15%', product: 'QR Padlock + Heavy Chain' } as const;
 export const giftLink = (placement: Placement) =>
   tagged('https://boutique.goodboys.club/products/bundle-qr-padlock-heavy-chain', `gift_${placement}`);
