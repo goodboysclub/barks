@@ -904,6 +904,10 @@ h1:focus, h2:focus { outline: none; }
   }
   .mini-tag { max-height: 52px; }
   .challenge { grid-template-columns: 36px minmax(0, 1fr) auto; min-height: 54px; padding-block: 5px; }
+  /* The reward closes up too. */
+  .start .gift { min-height: 44px; }
+  .start .gift-text { gap: 0; padding-block: 3px; }
+  .start .gift-code { margin-top: 2px; padding-block: 0; line-height: 1.3; }
 }
 
 @media (prefers-reduced-motion: reduce) {

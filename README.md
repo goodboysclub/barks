@@ -20,7 +20,7 @@ Node 22.18 or later.
 - **Five levels per language**: first words, at heel, ask nicely, after dark, fetch. Seven questions each, timed. Finishing a level opens the next.
 - **The barks challenge**: match pairs against the clock, slow at first, then faster. It mixes every language whose first level is done, in a duel too; a newcomer who follows a duel link has none yet and plays on the sender's. It is no level: it has its own card on the home screen, padlocked with the reason until a first level is finished, and a button at the end of every level.
 - **One score to share**: the barks challenge, under that name. Its result asks the player's name in one field; the badge carries that name, the pairs, and a flag for every language spoken. A level has nothing to share.
-- **A treat for finishing**: the five levels of a language done, the result and the home screen show a boutique code (`GIFT` in `src/links.ts`). The code is the same for everyone and is no secret; the promotion itself lives in the boutique's back office.
+- **A treat for finishing**: the five levels of a language done, the result shows a boutique code, and so does the home screen once in (`GIFT` in `src/links.ts`). The code is the same for everyone and is no secret; the promotion itself lives in the boutique's back office.
 
 ## Where things are
 
@@ -41,7 +41,7 @@ The game is hosted on GitHub Pages at `https://barks.goodboys.club/`. A push to 
 
 - The address is fixed in `src/links.ts`. Its DNS record is a CNAME to `goodboysclub.github.io`.
 - `/c/` is the page behind every duel link, with its own link preview.
-- A new version takes over as soon as it is downloaded, and the open page reloads itself to show it: at once while the player is still at the 18+ door, otherwise the next time the app goes to the background outside a run. Never mid-level (`src/main.tsx`).
+- A new version takes over as soon as it is downloaded, and the open page reloads itself to show it: at once while the player is still at the 18+ door, otherwise once the player is back on the home screen and the app goes to the background. Never on a level, the challenge or a result (`src/update.ts`, `src/main.tsx`).
 
 ## Duel links
 

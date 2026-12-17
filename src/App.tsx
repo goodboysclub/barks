@@ -20,7 +20,7 @@ export interface AppProps {
   readonly store: Store;
   readonly sfx: Sfx;
   readonly voice: Voice;
-  /** Memory only: every fresh launch asks again. `busy` while a level or the challenge is being played. */
+  /** Memory only: every fresh launch asks again. `busy` anywhere but on the home screen. */
   readonly session: { adult: boolean; busy?: boolean };
   readonly languages: readonly string[];
   readonly challenge: Challenge | null;
@@ -38,6 +38,13 @@ type View =
   | { readonly name: 'barks'; readonly id: number; readonly game: BarksState }
   | { readonly name: 'reward'; readonly result: Result; readonly improved: boolean; readonly opened: readonly Stage[] }
   | { readonly name: 'levelup'; readonly stage: DeckId; readonly opened: readonly Stage[] };
+
+/** The languages a challenge mixes: the player's own. A newcomer following a duel link has none yet: he borrows the sender's. */
+function boardLangs(saved: Saved, known: Lang, challenge: Challenge | null): readonly Lang[] {
+  const mine = barkLangs(saved, known);
+  if (mine.length > 0 || !challenge) return mine;
+  return challenge.langs.filter((lang) => lang !== known);
+}
 
 function firstChoice(saved: Saved, languages: readonly string[]): Choice {
   const known = saved.known ?? detectKnown(languages);
@@ -66,9 +73,9 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
     document.documentElement.lang = HTML_LANG[choice.known];
   }, [choice.known]);
 
-  // A new version never lands in the middle of a run: main.tsx reads this before it reloads.
+  // A new version never lands on a run or on its result: main.tsx reads this before it reloads.
   useEffect(() => {
-    session.busy = view.name === 'play' || view.name === 'barks';
+    session.busy = view.name !== 'start';
   }, [session, view.name]);
 
   const choose = (next: Choice) => {
@@ -92,11 +99,9 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
     setSaved(store.update({ ...next, played: true }));
     const id = Date.now();
     if (at === 'barks') {
-      // Every language the player barks in, duel or not. A newcomer following a duel link has none yet: he borrows the sender's.
-      const mine = barkLangs(before, next.known);
-      const theirs = challenge ? challenge.langs.filter((lang) => lang !== next.known) : [];
-      const langs = mine.length > 0 ? mine : theirs.length > 0 ? theirs : [next.target];
-      setView({ name: 'barks', id, game: createBarks(next.known, langs, rng) });
+      // Every language the player barks in, duel or not.
+      const langs = boardLangs(before, next.known, challenge);
+      setView({ name: 'barks', id, game: createBarks(next.known, langs.length > 0 ? langs : [next.target], rng) });
     } else {
       setView({ name: 'play', id, round: createRound(next.known, next.target, at, rng) });
     }
@@ -231,7 +236,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
       stage={stage}
       open={duel !== null || isOpen(saved, choice.known, choice.target, stage)}
       barksOpen={challenge !== null || isOpen(saved, choice.known, choice.target, 'barks')}
-      barksLangs={barkLangs(saved, choice.known)}
+      barksLangs={boardLangs(saved, choice.known, challenge)}
       // Before the 18+ tap the card is a toggle: a second tap goes back to the level that was waiting.
       onBarks={() => (adult ? begin('barks') : setPicked(stage === 'barks' ? null : 'barks'))}
       saved={saved}

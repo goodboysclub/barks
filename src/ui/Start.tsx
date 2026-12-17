@@ -66,7 +66,7 @@ export function Start(props: Props) {
   }, [target]);
 
   const mine = started(saved);
-  // Five levels done in any language: the treat stays within reach.
+  // Five levels done in any language: the reward stays within reach.
   const treat = mine.some((lang) => cleared(saved, lang) === DECKS.length);
   const withSound = { label: t.enterSound, run: () => props.onEnter(true) };
   const muted = { label: t.enterMuted, run: () => props.onEnter(false) };
@@ -136,7 +136,8 @@ export function Start(props: Props) {
         />
 
         <div className="foot">
-          {treat && <Gift t={t} placement="home" />}
+          {/* Once in, like everything that is the player's own. */}
+          {treat && adult && <Gift t={t} placement="home" />}
           <Outside placement="home" />
           {/* What is kept, and the way to wipe it: once in, so the way in stays short. */}
           {saved.played && adult && (

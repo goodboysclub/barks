@@ -523,6 +523,8 @@ describe('barks', () => {
     // A newcomer has no language of his own yet: he plays on the sender's.
     const { store } = start({ challenge: { langs: ['en', 'de', 'el'], pairs: 2, name: 'Rex' } });
     expect(screen.getByText('REX got 2 pairs. your turn.')).toBeTruthy();
+    // The card shows the languages this run will mix.
+    expect(document.querySelectorAll('.challenge-flags .flag')).toHaveLength(2);
     enter();
     expect(screen.getByText(en.z.challenge('Rex', 2))).toBeTruthy();
     expect(new Set(column('last').map((b) => b.lang)).has('en')).toBe(false);
@@ -735,7 +737,7 @@ describe('the reward', () => {
   it('gives the treat once the five levels of a language are done, and keeps it on the home screen', () => {
     const write = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
-    start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'fr:2': done(), 'fr:3': done(), 'fr:4': done() } } });
+    const { store } = start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'fr:2': done(), 'fr:3': done(), 'fr:4': done() } } });
     // Four levels of five: nothing yet.
     expect(document.querySelector('.gift')).toBeNull();
     enter();
@@ -754,6 +756,11 @@ describe('the reward', () => {
     expect(write).toHaveBeenCalledWith('BARKS15');
     fireEvent.click(button(en.exit));
     expect(new URL(document.querySelector<HTMLAnchorElement>('.start .gift')!.href).searchParams.get('utm_content')).toBe('gift_home');
+    // At the 18+ door of the next launch the home screen stays short: the reward is back once in.
+    cleanup();
+    start({ saved: store.get() });
+    expect(document.querySelector('.gift')).toBeNull();
+    expect(document.querySelectorAll('.outside a')).toHaveLength(2);
   });
 
   it('asks no name after a level: only the challenge is shared', () => {
