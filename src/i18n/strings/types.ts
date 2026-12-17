@@ -1,15 +1,15 @@
 import type { Meaning } from '../../data/praise.ts';
-import { STAGES, type DeckId, type Speaker, type Stage } from '../../data/rows.ts';
-import { LANGS, typo, type Lang } from '../lang.ts';
+import { STAGES, type Speaker, type Stage } from '../../data/rows.ts';
+import { LANGS, typo, upper, type Lang } from '../lang.ts';
 
 export type Verdict = 'won' | 'tied' | 'lost';
 type Verdicts = Record<Verdict, string>;
 type StageKey = `${Stage}`;
-type DeckKey = `${DeckId}`;
 
 /**
  * One interface language, as plain text. `{in}` is replaced by "in French";
  * `{n}`, `{a}`, `{b}`, `{score}`, `{time}`, `{name}`, `{city}`, `{pairs}`, `{done}` and `{total}` by their values.
+ * In the challenge texts `{name}` is whoever sent the duel link.
  */
 export interface Dict {
   readonly lang: Lang;
@@ -73,7 +73,6 @@ export interface Dict {
   readonly check: string;
   readonly next: string;
   readonly gloss: Record<Meaning, string>;
-  readonly rewards: Record<DeckKey, string>;
   readonly scoreIn: string;
   readonly nextLevel: string;
   readonly start: string;
@@ -87,16 +86,23 @@ export interface Dict {
     readonly mixed: string;
     readonly how: string;
     readonly faster: string;
-    readonly end: string;
+    /** On the board when the clock runs out. */
+    readonly time: string;
+    /** The heading of the result: "47 pairs. good boy." */
+    readonly done: string;
     readonly leash: string;
+    /** Who sent a duel link without a name: "a good boy". Always the subject of its sentence. */
+    readonly anon: string;
     readonly challenge: string;
     readonly verdict: Verdicts;
+    /** "you 52 · REX 47" */
+    readonly versus: string;
+    /** Struck on the badge after a duel. */
     readonly stamp: Verdicts;
   };
-  readonly namePrompt: string;
-  readonly nameChange: string;
+  /** Asked above the name field, in the handler's voice. */
+  readonly nameAsk: string;
   readonly nameLabel: string;
-  readonly nameSave: string;
   readonly showOff: string;
   readonly share: {
     readonly title: string;
@@ -172,7 +178,6 @@ export interface Strings {
   check: string;
   next: string;
   gloss: Record<Meaning, string>;
-  reward(deck: DeckId, target: Lang): string;
   scoreIn(score: string, time: string): string;
   nextLevel: string;
   start(stage: Stage): string;
@@ -186,16 +191,17 @@ export interface Strings {
     mixed: string;
     how: string;
     faster: string;
-    end(pairs: number): string;
+    time: string;
+    done(pairs: number): string;
     leash: string;
-    challenge(pairs: number): string;
-    verdict(verdict: Verdict, mine: number, theirs: number): string;
+    /** `name` is empty when the sender gave none. */
+    challenge(name: string, pairs: number): string;
+    verdict: Verdicts;
+    versus(name: string, mine: number, theirs: number): string;
     stamp: Verdicts;
   };
-  namePrompt: string;
-  nameChange: string;
+  nameAsk: string;
   nameLabel: string;
-  nameSave: string;
   showOff: string;
   share: {
     title: string;
@@ -239,6 +245,8 @@ export function build(d: Dict): Strings {
   const plain = <T extends object>(part: T): T =>
     Object.fromEntries(Object.entries(part).map(([key, value]) => [key, typeof value === 'string' ? say(value) : value])) as T;
   const top = plain(d);
+  // A name reads as it is stamped on the badge: in capitals. Without one, the sender is "a good boy".
+  const who = (name: string) => (name ? upper(name, d.lang) : d.z.anon);
   return {
     ...top,
     gloss: d.gloss,
@@ -256,7 +264,6 @@ export function build(d: Dict): Strings {
     cueBuild: (target) => say(d.cueBuild, { in: d.inLang[target] }),
     barkQuestion: (target) => say(d.barkQuestion, { in: d.inLang[target] }),
     thatIs: (lang) => say(d.isLang[lang]),
-    reward: (deck, target) => say(d.rewards[deck], { in: d.inLang[target] }),
     scoreIn: (score, time) => say(d.scoreIn, { score, time }),
     start: (stage) => (stage === 'barks' ? d.stages.barks : say(d.start, { n: levelOf(stage) })),
     intro: (stage) => (stage === 1 || stage === 'barks' ? '' : say(d.intros[stage])),
@@ -264,9 +271,10 @@ export function build(d: Dict): Strings {
     pairs: (n) => d.pairs(n),
     z: {
       ...plain(d.z),
-      end: (n) => say(d.z.end, { pairs: d.pairs(n) }),
-      challenge: (n) => say(d.z.challenge, { pairs: d.pairs(n) }),
-      verdict: (verdict, a, b) => say(d.z.verdict[verdict], { a, b }),
+      done: (n) => say(d.z.done, { pairs: d.pairs(n) }),
+      challenge: (name, n) => say(d.z.challenge, { name: who(name), pairs: d.pairs(n) }),
+      verdict: plain(d.z.verdict),
+      versus: (name, a, b) => say(d.z.versus, { name: who(name), a, b }),
       stamp: plain(d.z.stamp),
     },
     share: {

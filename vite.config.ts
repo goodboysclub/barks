@@ -8,9 +8,10 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      // The worker is registered by hand in main.tsx, in production only.
+      // The worker is registered by hand in main.tsx, in production only. A new one takes over at once:
+      // main.tsx then reloads the page when that cannot interrupt a run.
       injectRegister: null,
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       manifest: {
         id: '/',
         name: 'Good Boys Club Academy',
@@ -37,6 +38,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/og\//, /^\/voice\//],
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         // The handler's voice is not installed up front: src/audio/voice.ts keeps each clip as it is first heard.
       },
     }),

@@ -1,7 +1,9 @@
 import { PADLOCK } from '../brand/logo.ts';
 import { COLORS, TAG_MINI, punched } from '../brand/tag.ts';
 import { gateOf } from '../game/storage.ts';
+import { ENDONYM, HTML_LANG, type Lang } from '../i18n/lang.ts';
 import type { Strings } from '../i18n/strings.ts';
+import { Flag } from './Flags.tsx';
 import { ChevronIcon } from './Icons.tsx';
 
 interface Props {
@@ -10,6 +12,8 @@ interface Props {
   readonly open: boolean;
   /** Best run on this device, once there is one. */
   readonly best: number | undefined;
+  /** The languages it mixes: every one the player barks in. Their flags show that they add up. */
+  readonly langs: readonly Lang[];
   /** It is what the next tap on the main button starts. */
   readonly picked: boolean;
   /** Before the 18+ tap the card only picks, and a second tap unpicks; after it, a tap starts the challenge. */
@@ -18,7 +22,7 @@ interface Props {
 }
 
 /** The barks challenge, always one tap away from the home screen. */
-export function ChallengeCard({ t, open, best, picked, direct, onPick }: Props) {
+export function ChallengeCard({ t, open, best, langs, picked, direct, onPick }: Props) {
   const note = !open ? t.locked(gateOf('barks') ?? 1) : best === undefined ? t.z.sub : t.bestPairs(best);
   return (
     <button
@@ -51,6 +55,13 @@ export function ChallengeCard({ t, open, best, picked, direct, onPick }: Props) 
         {/* Read as one sentence: the name, then where it stands. */}
         <span className="sr-only">, </span>
         <span>{note}</span>
+        {open && langs.length > 0 && (
+          <span className="challenge-flags">
+            {langs.map((lang) => (
+              <span key={lang}><Flag lang={lang} /><span className="sr-only" lang={HTML_LANG[lang]}>, {ENDONYM[lang]}</span></span>
+            ))}
+          </span>
+        )}
       </span>
       {open && <ChevronIcon />}
     </button>

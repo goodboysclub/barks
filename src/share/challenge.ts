@@ -1,11 +1,13 @@
-import { MAX_PAIRS } from '../game/storage.ts';
+import { MAX_PAIRS, cleanName } from '../game/storage.ts';
 import { LANGS, type Lang } from '../i18n/lang.ts';
 import { SITE_URL } from '../links.ts';
 
-/** What a duel link carries: the barks score to beat and the languages it mixed. Nothing about the sender. */
+/** What a duel link carries: the score to beat, the languages it mixed, and the name the sender chose to show. */
 export interface Challenge {
   readonly langs: readonly Lang[];
   readonly pairs: number;
+  /** Empty when the sender gave none. */
+  readonly name: string;
 }
 
 export type Verdict = 'won' | 'tied' | 'lost';
@@ -13,7 +15,8 @@ export type Verdict = 'won' | 'tied' | 'lost';
 /** One static page serves every duel: the numbers travel in the query. */
 export const CHALLENGE_PAGE = '/c/';
 
-export const challengePath = ({ pairs, langs }: Challenge): string => `${CHALLENGE_PAGE}?s=${pairs}&l=${langs.join('.')}`;
+export const challengePath = ({ pairs, langs, name }: Challenge): string =>
+  `${CHALLENGE_PAGE}?s=${pairs}&l=${langs.join('.')}${name ? `&n=${encodeURIComponent(name)}` : ''}`;
 export const challengeUrl = (challenge: Challenge) => `${SITE_URL}${challengePath(challenge)}`;
 
 export function parseChallenge(pathname: string, search = ''): Challenge | null {
@@ -23,7 +26,7 @@ export function parseChallenge(pathname: string, search = ''): Challenge | null 
   if (raw === null || !/^\d{1,4}$/.test(raw) || Number(raw) > MAX_PAIRS) return null;
   const named = (query.get('l') ?? '').split('.');
   const langs = LANGS.filter((lang) => named.includes(lang));
-  return langs.length === 0 ? null : { langs, pairs: Number(raw) };
+  return langs.length === 0 ? null : { langs, pairs: Number(raw), name: cleanName(query.get('n') ?? '').trim() };
 }
 
 export function verdictOf(mine: number, theirs: number): Verdict {

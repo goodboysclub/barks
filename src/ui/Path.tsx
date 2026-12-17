@@ -25,7 +25,7 @@ function noteOf(t: Strings, saved: Saved, known: Lang, target: Lang, stage: Deck
   return best ? t.best(scoreLine(best)) : t.unplayed;
 }
 
-/** The leash: the five levels in a row, each one struck, waiting, or padlocked. The challenge has its own card. */
+/** The five levels in a row, each one played, waiting, or padlocked. The challenge has its own card. */
 export function Path({ t, saved, known, target, selected, opened = [], onSelect }: Props) {
   const next = nextUp(saved, target);
   return (
@@ -52,7 +52,8 @@ export function Path({ t, saved, known, target, selected, opened = [], onSelect 
         {selected !== 'barks' && (
           <>
             <strong>{t.level(selected)}</strong>
-            <span>{noteOf(t, saved, known, target, selected)}</span>
+            {/* A level still to play says nothing more: its name is enough. */}
+            {(bestOf(saved, target, selected) || !isOpen(saved, known, target, selected)) && <span>{noteOf(t, saved, known, target, selected)}</span>}
           </>
         )}
       </p>

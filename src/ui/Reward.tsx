@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { TAG_TALL } from '../brand/tag.ts';
 import type { Stage } from '../data/vocab.ts';
 import { clock } from '../game/stopwatch.ts';
@@ -23,6 +23,9 @@ interface Props {
   readonly next: { readonly stage: Stage; readonly target: Lang; readonly another: boolean } | null;
   /** Languages the player barks in: their flags are struck on the badge. */
   readonly spoken: readonly Lang[];
+  /** Best challenge run on this device, this one included. */
+  readonly best: number | undefined;
+  /** As typed: it goes on the badge and in the link, trimmed. */
   readonly name: string;
   readonly sound: boolean;
   onSound(): void;
@@ -38,7 +41,8 @@ interface Props {
 }
 
 export function Reward(props: Props) {
-  const { t, result, name, spoken, next } = props;
+  const { t, result, spoken, next } = props;
+  const name = props.name.trim();
   const [sharing, setSharing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const { onExit } = props;
@@ -62,8 +66,12 @@ export function Reward(props: Props) {
   const title = result.kind === 'barks' ? t.stage('barks') : ENDONYM[result.target];
   const score = result.kind === 'barks' ? String(result.pairs) : `${result.score}/7`;
   const verdict = result.kind === 'barks' ? outcomeOf(result) : null;
-  const line = result.kind === 'barks' ? t.z.end(result.pairs) : t.reward(result.deck, result.target);
-  const told = result.kind === 'barks' && verdict ? t.z.verdict(verdict, result.pairs, result.rival!) : null;
+  // One line says it all: the duel's verdict, the pairs matched, or the level's score and time.
+  const line = result.kind === 'round' ? t.scoreIn(`${result.score}/7`, clock(result.seconds))
+    : verdict ? t.z.verdict[verdict] : t.z.done(result.pairs);
+  const versus = result.kind === 'barks' && verdict ? t.z.versus(result.rivalName ?? '', result.pairs, result.rival!) : null;
+  const kept = props.improved ? t.newBest
+    : result.kind === 'barks' && props.best !== undefined ? t.bestPairs(props.best) : t.saved;
 
   const again = { label: t.again, run: props.onAgain, look: '' };
   const onward = next && { label: next.another ? t.nowIn(next.target) : t.nextLevel, run: props.onNext, look: '' };
@@ -97,17 +105,13 @@ export function Reward(props: Props) {
       />
 
       <div className="verdict">
-        <h1 ref={heading} tabIndex={-1}>{told ?? line}</h1>
-        {told && <p>{line}</p>}
-        <p className="score-line">
-          {/* The barks heading already carries the count. */}
-          {result.kind === 'round' && <strong>{t.scoreIn(`${result.score}/7`, clock(result.seconds))}</strong>}
-          <span className={props.improved ? 'badge is-new' : 'badge'}>
-            <CheckIcon />{props.improved ? t.newBest : t.saved}
-          </span>
-        </p>
-        <NameField t={t} name={name} onName={props.onName} />
+        <h1 ref={heading} tabIndex={-1}>{line}</h1>
+        {versus && <p className="versus">{versus}</p>}
+        <p className={props.improved ? 'badge is-new' : 'badge'}><CheckIcon />{kept}</p>
       </div>
+
+      {/* Only the challenge is shared, so only the challenge asks who is playing. */}
+      {result.kind === 'barks' && <NameField t={t} name={props.name} onName={props.onName} />}
 
       <div className="choices">
         {first && <button type="button" className="primary" onClick={first.run}>{first.label}</button>}
@@ -122,39 +126,29 @@ export function Reward(props: Props) {
   );
 }
 
+/** Asked in plain words, saved as it is typed: the badge above wears it at once, and the link carries it. */
 function NameField({ t, name, onName }: { t: Strings; name: string; onName: (name: string) => void }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  if (draft === null) {
-    return <button type="button" className="text-button" onClick={() => setDraft(name)}>{name ? t.nameChange : t.namePrompt}</button>;
-  }
+  const id = useId();
   return (
-    <form
-      className="name"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onName(cleanName(draft).trim());
-        setDraft(null);
-      }}
-    >
+    <div className="name">
+      <label htmlFor={id}>{t.nameAsk}</label>
       <input
-        autoFocus
-        aria-label={t.nameLabel}
+        id={id}
         placeholder={t.nameLabel}
-        value={draft}
+        value={name}
         maxLength={NAME_MAX * 2}
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
         enterKeyHint="done"
-        onChange={(event) => setDraft(cleanName(event.target.value))}
+        onChange={(event) => onName(cleanName(event.target.value))}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          if (event.key !== 'Escape' && event.key !== 'Enter') return;
+          // Escape leaves the field, not the screen.
           event.preventDefault();
-          event.stopPropagation();
-          setDraft(null);
+          event.currentTarget.blur();
         }}
       />
-      <button type="submit" className="secondary">{t.nameSave}</button>
-    </form>
+    </div>
   );
 }

@@ -21,7 +21,7 @@ export interface Saved {
   played: boolean;
   /** The entry button last taken: with sound, or muted. */
   sound: boolean;
-  /** Pup name stamped on the tags. Never leaves the device on its own. */
+  /** The name the player gave. It goes on his badges and, when he shares a score, in the link. */
   name: string;
   /** Best run per language learned and level, e.g. "fr:1". */
   best: Record<string, Best>;

@@ -27,6 +27,8 @@ export interface BarksResult {
   readonly pairs: number;
   /** Pairs to beat, when played from a duel link. */
   readonly rival: number | null;
+  /** Who set them, when the link says so. */
+  readonly rivalName?: string;
 }
 
 export type Result = RoundResult | BarksResult;
@@ -51,12 +53,13 @@ export function claimOf(result: BarksResult): string {
 
 export const dareOf = (result: BarksResult): string => STRINGS[result.known].share.zDare;
 
-export function postText(result: BarksResult, spoken: readonly Lang[]): string {
+/** `name`: what the player chose to be called. It travels in the link, so whoever opens it sees who to beat. */
+export function postText(result: BarksResult, spoken: readonly Lang[], name = ''): string {
   return [
     `${SHARE_NAME} · ${CHALLENGE} · ${result.pairs}`,
     flagsOf(result, spoken).map((lang) => FLAG_EMOJI[lang]).join(''),
     lead(claimOf(result), dareOf(result), result.known),
-    challengeUrl(result),
+    challengeUrl({ pairs: result.pairs, langs: result.langs, name }),
   ].join('\n');
 }
 

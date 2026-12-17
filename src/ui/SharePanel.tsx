@@ -26,7 +26,7 @@ export function SharePanel({ t, result, name, spoken, onClose }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState('');
-  const text = useMemo(() => postText(result, spoken), [result, spoken]);
+  const text = useMemo(() => postText(result, spoken, name), [result, spoken, name]);
   const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   const alt = [name, t.stage('barks'), t.pairs(result.pairs), ...flagsOf(result, spoken).map((lang) => ENDONYM[lang])].filter(Boolean).join(', ');
 

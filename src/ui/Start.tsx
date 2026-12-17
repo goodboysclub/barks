@@ -25,6 +25,8 @@ interface Props {
   readonly open: boolean;
   /** The barks challenge can be played: a first level is finished, or a duel link was followed. */
   readonly barksOpen: boolean;
+  /** The languages the challenge mixes for this player. */
+  readonly barksLangs: readonly Lang[];
   readonly saved: Saved;
   /** Confirmed for this launch. Until then nothing adult is shown and nothing makes a sound. */
   readonly adult: boolean;
@@ -83,7 +85,7 @@ export function Start(props: Props) {
           </div>
           <p className="tagline">{t.tagline}</p>
           {duel ? (
-            <p className="duel">{t.z.challenge(duel.pairs)}</p>
+            <p className="duel">{t.z.challenge(duel.name, duel.pairs)}</p>
           ) : (
             !saved.played && <p className="joke">{t.joke(target)}</p>
           )}
@@ -116,6 +118,7 @@ export function Start(props: Props) {
           t={t}
           open={props.barksOpen}
           best={saved.barks?.pairs}
+          langs={props.barksLangs}
           picked={stage === 'barks' && props.barksOpen}
           direct={adult}
           onPick={props.onBarks}
