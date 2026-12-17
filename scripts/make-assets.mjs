@@ -52,7 +52,7 @@ await png(square(180, 0.72), 'apple-touch-icon.png');
 // Both wear the twelve flags on the badge, as the picture a player posts does.
 const twelve = flagSpots(LANGS, ROOM.bottom).spots;
 
-function preview({ stamps, bright, lines }) {
+function preview({ stamps, bright, lines, named = true }) {
   return svg(1200, 630, `<rect width="1200" height="630" fill="${C.page}"/>
     <rect y="20" width="1200" height="88" fill="${C.recess}"/><rect y="16" width="1200" height="88" fill="${C.strap}"/>
     <rect y="16" width="1200" height="3" fill="${C.strapEdge}"/><rect y="101" width="1200" height="3" fill="${C.strapEdge}"/>
@@ -61,7 +61,7 @@ function preview({ stamps, bright, lines }) {
     ${text(SITE_HOST, { font: 'body', size: 30, x: 530, y: 492, fill: C.ink })}
     <rect y="548" width="1200" height="82" fill="${GREEN}"/>
     ${logo(60, 568, 42)}
-    ${text(GAME_STAMP, { size: 50, x: 60 + (42 * 247) / 37 + 18, y: 607, fill: INK })}`);
+    ${named ? text(GAME_STAMP, { size: 50, x: 60 + (42 * 247) / 37 + 18, y: 607, fill: INK }) : ''}`);
 }
 
 const challenge = CHALLENGE.toUpperCase().split(' ');
@@ -75,7 +75,8 @@ const jobs = [
     ],
   }), 'og/home.png'),
   png(preview({
-    stamps: challenge.map((value, i) => (i === 0 ? { value, size: 60, y: 128 } : { value, size: 31, y: 160 })), bright: true,
+    // The preview of a shared score wears the club's label alone, as the card does.
+    stamps: challenge.map((value, i) => (i === 0 ? { value, size: 60, y: 128 } : { value, size: 31, y: 160 })), bright: true, named: false,
     lines: [
       { value: 'someone is off the leash.', size: 64, y: 290, fill: C.ink },
       { value: `${STRINGS.en.share.zDare}.`, size: 128, y: 410, fill: C.accent },
