@@ -1,0 +1,278 @@
+import type { Meaning } from '../../data/praise.ts';
+import { STAGES, type DeckId, type Speaker, type Stage } from '../../data/rows.ts';
+import { LANGS, typo, type Lang } from '../lang.ts';
+
+export type Verdict = 'won' | 'tied' | 'lost';
+type Verdicts = Record<Verdict, string>;
+type StageKey = `${Stage}`;
+type DeckKey = `${DeckId}`;
+
+/**
+ * One interface language, as plain text. `{in}` is replaced by "in French";
+ * `{n}`, `{a}`, `{b}`, `{score}`, `{time}`, `{name}`, `{city}`, `{pairs}`, `{done}` and `{total}` by their values.
+ */
+export interface Dict {
+  readonly lang: Lang;
+  /** "in French", ready to drop into a sentence. */
+  readonly inLang: Record<Lang, string>;
+  /** "that’s French" */
+  readonly isLang: Record<Lang, string>;
+  /** Where you land, with its preposition when the language needs one. Russian has its own joke. */
+  readonly city: Record<Exclude<Lang, 'ru'>, string>;
+  /** "47 pairs", with the plural the language needs. */
+  pairs(n: number): string;
+  readonly joke: string;
+  readonly jokeRu: string;
+  readonly tagline: string;
+  readonly iSpeak: string;
+  readonly teachMe: string;
+  readonly swap: string;
+  readonly addLang: string;
+  readonly notice: string;
+  readonly enterSound: string;
+  readonly enterMuted: string;
+  readonly sound: string;
+  readonly reset: string;
+  readonly resetSure: string;
+  readonly resetDone: string;
+  readonly path: string;
+  readonly saved: string;
+  readonly yourLangs: string;
+  readonly stages: Record<StageKey, string>;
+  readonly level: string;
+  readonly best: string;
+  readonly bestPairs: string;
+  readonly newBest: string;
+  readonly unplayed: string;
+  readonly locked: string;
+  readonly progressOf: string;
+  readonly exit: string;
+  readonly progress: string;
+  readonly reviewsLeft: string;
+  readonly time: string;
+  readonly cueSir: string;
+  readonly cuePup: string;
+  readonly cueBark: string;
+  readonly cueBuild: string;
+  readonly cueListen: string;
+  readonly cueMeans: string;
+  readonly listen: string;
+  readonly slower: string;
+  readonly cantListen: string;
+  readonly onceMore: string;
+  readonly barkQuestion: string;
+  readonly yourAnswer: string;
+  readonly words: string;
+  readonly hint: string;
+  readonly hintGiven: string;
+  readonly wrong: string;
+  readonly wrongAgain: string;
+  readonly means: string;
+  readonly isRight: string;
+  readonly isWrong: string;
+  readonly check: string;
+  readonly next: string;
+  readonly gloss: Record<Meaning, string>;
+  readonly rewards: Record<DeckKey, string>;
+  readonly scoreIn: string;
+  readonly nextLevel: string;
+  readonly start: string;
+  readonly unlocked: string;
+  /** What the handler announces when a level opens. */
+  readonly intros: Record<Exclude<StageKey, '1'>, string>;
+  readonly nowIn: string;
+  readonly again: string;
+  readonly z: {
+    readonly sub: string;
+    readonly mixed: string;
+    readonly how: string;
+    readonly faster: string;
+    readonly end: string;
+    readonly leash: string;
+    readonly challenge: string;
+    readonly verdict: Verdicts;
+    readonly stamp: Verdicts;
+  };
+  readonly namePrompt: string;
+  readonly nameChange: string;
+  readonly nameLabel: string;
+  readonly nameSave: string;
+  readonly showOff: string;
+  readonly share: {
+    readonly title: string;
+    readonly post: string;
+    readonly postOnX: string;
+    readonly copyText: string;
+    readonly saveImage: string;
+    readonly close: string;
+    readonly textCopied: string;
+    readonly imageCopied: string;
+    readonly imageNotCopied: string;
+    readonly copyFailed: string;
+    /** First person: the player is the one posting. */
+    readonly zClaim: string;
+    readonly zClaimWon: string;
+    readonly zDare: string;
+  };
+}
+
+/** What the screens call. Built once per language from its `Dict`. */
+export interface Strings {
+  tagline: string;
+  joke(target: Lang): string;
+  iSpeak: string;
+  teachMe: string;
+  swap: string;
+  addLang: string;
+  notice: string;
+  enterSound: string;
+  enterMuted: string;
+  sound: string;
+  reset: string;
+  resetSure: string;
+  resetDone: string;
+  path: string;
+  saved: string;
+  yourLangs: string;
+  stage(stage: Stage): string;
+  /** "level 2 · at heel" */
+  level(stage: Stage): string;
+  /** `score` is already written out: "6/7 · 0:48". */
+  best(score: string): string;
+  bestPairs(n: number): string;
+  newBest: string;
+  unplayed: string;
+  /** `first` is the level to finish before this one opens. */
+  locked(first: Stage): string;
+  progressOf(done: number, total: number): string;
+  exit: string;
+  progress(done: number): string;
+  reviewsLeft(count: number): string;
+  time: string;
+  cue(speaker: Speaker, target: Lang): string;
+  cueBark(target: Lang): string;
+  cueBuild(target: Lang): string;
+  cueListen: string;
+  cueMeans: string;
+  listen: string;
+  slower: string;
+  cantListen: string;
+  onceMore: string;
+  barkQuestion(target: Lang): string;
+  yourAnswer: string;
+  words: string;
+  hint: string;
+  hintGiven: string;
+  thatIs(lang: Lang): string;
+  wrong: string;
+  wrongAgain: string;
+  means: string;
+  isRight: string;
+  isWrong: string;
+  check: string;
+  next: string;
+  gloss: Record<Meaning, string>;
+  reward(deck: DeckId, target: Lang): string;
+  scoreIn(score: string, time: string): string;
+  nextLevel: string;
+  start(stage: Stage): string;
+  unlocked: string;
+  intro(stage: Stage): string;
+  nowIn(lang: Lang): string;
+  again: string;
+  pairs(n: number): string;
+  z: {
+    sub: string;
+    mixed: string;
+    how: string;
+    faster: string;
+    end(pairs: number): string;
+    leash: string;
+    challenge(pairs: number): string;
+    verdict(verdict: Verdict, mine: number, theirs: number): string;
+    stamp: Verdicts;
+  };
+  namePrompt: string;
+  nameChange: string;
+  nameLabel: string;
+  nameSave: string;
+  showOff: string;
+  share: {
+    title: string;
+    post: string;
+    postOnX: string;
+    copyText: string;
+    saveImage: string;
+    close: string;
+    textCopied: string;
+    imageCopied: string;
+    imageNotCopied: string;
+    copyFailed: string;
+    zClaim(pairs: number): string;
+    zClaimWon(mine: number, theirs: number): string;
+    zDare: string;
+  };
+}
+
+/** Builds "in French", "that’s French"… for every language from its bare name. */
+export const forms = (names: Record<Lang, string>, make: (name: string) => string) =>
+  Object.fromEntries(LANGS.map((lang) => [lang, make(names[lang])])) as Record<Lang, string>;
+
+/** Polish and Russian count 1 pair, 2 to 4 pairs, 5 pairs differently. */
+export function slavic(n: number, one: string, few: string, many: string): string {
+  const tens = n % 100;
+  const units = n % 10;
+  if (units === 1 && tens !== 11) return `${n} ${one}`;
+  return `${n} ${units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many}`;
+}
+
+type Values = Record<string, string | number>;
+
+const fill = (template: string, values: Values) =>
+  template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
+
+/** 1 for the first level, 6 for barks. */
+export const levelOf = (stage: Stage) => STAGES.indexOf(stage) + 1;
+
+export function build(d: Dict): Strings {
+  const say = (template: string, values: Values = {}) => typo(fill(template, values), d.lang);
+  const plain = <T extends object>(part: T): T =>
+    Object.fromEntries(Object.entries(part).map(([key, value]) => [key, typeof value === 'string' ? say(value) : value])) as T;
+  const top = plain(d);
+  return {
+    ...top,
+    gloss: d.gloss,
+    joke: (target) => (target === 'ru' ? say(d.jokeRu) : say(d.joke, { city: d.city[target] })),
+    stage: (stage) => d.stages[stage],
+    level: (stage) => say(d.level, { n: levelOf(stage), name: d.stages[stage] }),
+    best: (score) => say(d.best, { score }),
+    bestPairs: (n) => say(d.bestPairs, { pairs: d.pairs(n) }),
+    locked: (first) => say(d.locked, { n: levelOf(first) }),
+    progressOf: (done, total) => say(d.progressOf, { done, total }),
+    progress: (n) => say(d.progress, { n }),
+    reviewsLeft: (n) => say(d.reviewsLeft, { n }),
+    cue: (speaker, target) => say(speaker === 'sir' ? d.cueSir : d.cuePup, { in: d.inLang[target] }),
+    cueBark: (target) => say(d.cueBark, { in: d.inLang[target] }),
+    cueBuild: (target) => say(d.cueBuild, { in: d.inLang[target] }),
+    barkQuestion: (target) => say(d.barkQuestion, { in: d.inLang[target] }),
+    thatIs: (lang) => say(d.isLang[lang]),
+    reward: (deck, target) => say(d.rewards[deck], { in: d.inLang[target] }),
+    scoreIn: (score, time) => say(d.scoreIn, { score, time }),
+    start: (stage) => say(d.start, { n: levelOf(stage) }),
+    intro: (stage) => (stage === 1 ? '' : say(d.intros[stage])),
+    nowIn: (lang) => say(d.nowIn, { in: d.inLang[lang] }),
+    pairs: (n) => d.pairs(n),
+    z: {
+      ...plain(d.z),
+      end: (n) => say(d.z.end, { pairs: d.pairs(n) }),
+      challenge: (n) => say(d.z.challenge, { pairs: d.pairs(n) }),
+      verdict: (verdict, a, b) => say(d.z.verdict[verdict], { a, b }),
+      stamp: plain(d.z.stamp),
+    },
+    share: {
+      ...plain(d.share),
+      zClaim: (n) => say(d.share.zClaim, { pairs: d.pairs(n) }),
+      zClaimWon: (a, b) => say(d.share.zClaimWon, { a, b }),
+    },
+  };
+}

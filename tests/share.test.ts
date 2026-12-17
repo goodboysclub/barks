@@ -1,0 +1,282 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { clipIds, clipUrl } from '../src/audio/voice.ts';
+import { FLAGS, FLAG_EMOJI, flagMarkup } from '../src/brand/flags.ts';
+import { fitStamp } from '../src/brand/tag.ts';
+import { PERFECT, PRAISE, STREAK_PRAISE } from '../src/data/praise.ts';
+import { DECKS, PHRASES, ROW_IDS, STAGES } from '../src/data/vocab.ts';
+import { ENDONYM, HTML_LANG, LANGS, lead, nextLang, upper, type Lang } from '../src/i18n/lang.ts';
+import { STRINGS, levelOf } from '../src/i18n/strings.ts';
+import { BARKS, GAME_NAME, GAME_SHORT, GAME_STAMP, boutiqueLink, profileLink } from '../src/links.ts';
+import { ROOM, STRIKE, badgeOf, flagSpots } from '../src/share/badge.ts';
+import { challengePath, challengeUrl, parseChallenge, verdictOf } from '../src/share/challenge.ts';
+import { claimOf, flagsOf, outcomeOf, postText, scoreLine, xComposerUrl, type BarksResult, type RoundResult } from '../src/share/text.ts';
+
+const round = (over: Partial<RoundResult> = {}): RoundResult => ({ kind: 'round', known: 'en', target: 'fr', deck: 3, score: 6, seconds: 48, ...over });
+const barks = (over: Partial<BarksResult> = {}): BarksResult => ({ kind: 'barks', known: 'en', langs: ['fr', 'de', 'it'], pairs: 47, rival: null, ...over });
+
+describe('the name', () => {
+  it('is Good Boys Club Academy, and the last level is barks', () => {
+    expect(GAME_NAME).toBe('Good Boys Club Academy');
+    expect(GAME_STAMP).toBe('ACADEMY');
+    expect(GAME_SHORT.length).toBeLessThanOrEqual(12);
+    expect(BARKS).toBe('BARKS');
+    for (const lang of LANGS) expect(STRINGS[lang].stage('barks').toLowerCase()).toBe('barks');
+  });
+});
+
+describe('duel links', () => {
+  it('are one page: the pairs to beat and the languages travel in the query', () => {
+    expect(challengePath(barks())).toBe('/c/?s=47&l=fr.de.it');
+    expect(challengeUrl({ pairs: 3, langs: ['zh'] })).toBe('https://barks.goodboys.club/c/?s=3&l=zh');
+  });
+
+  it('come back as they left', () => {
+    for (const sent of [{ langs: ['fr', 'el', 'ja'] as Lang[], pairs: 112 }, { langs: [...LANGS], pairs: 0 }, { langs: ['pl'] as Lang[], pairs: 999 }]) {
+      const url = new URL(challengeUrl(sent));
+      expect(parseChallenge(url.pathname, url.search)).toEqual(sent);
+      expect(parseChallenge(`${url.pathname}index.html`, url.search)).toEqual(sent);
+      expect(parseChallenge('/c', url.search)).toEqual(sent);
+    }
+  });
+
+  it.each([
+    ['/', ''], ['/', '?s=12&l=fr'], ['/c/', ''], ['/c/', '?s=12'], ['/c/', '?l=fr'], ['/c/', '?s=-1&l=fr'], ['/c/', '?s=12&l=xx.yy'],
+    ['/c/', '?s=1000&l=fr'], ['/c/', '?s=1e2&l=fr'], ['/c/extra/', '?s=12&l=fr'], ['/d/', '?s=12&l=fr'],
+  ])('refuse %s%s', (path, query) => {
+    expect(parseChallenge(path, query)).toBeNull();
+  });
+
+  it('keep the languages they know and forget the rest', () => {
+    expect(parseChallenge('/c/', '?s=12&l=fr.nope.de.fr')).toEqual({ langs: ['fr', 'de'], pairs: 12 });
+  });
+});
+
+describe('who wins', () => {
+  it('is whoever matched more pairs', () => {
+    expect([verdictOf(3, 2), verdictOf(2, 2), verdictOf(1, 2)]).toEqual(['won', 'tied', 'lost']);
+    expect(outcomeOf(barks())).toBeNull();
+    expect(outcomeOf(barks({ rival: 50 }))).toBe('lost');
+    expect(outcomeOf(barks({ rival: 47 }))).toBe('tied');
+    expect(outcomeOf(barks({ rival: 12 }))).toBe('won');
+  });
+});
+
+describe('the post', () => {
+  it('is the barks score: the name, the pairs, the flags, one link', () => {
+    expect(postText(barks(), ['fr', 'de', 'it']).split('\n')).toEqual([
+      'Good Boys Club · barks · 47',
+      '🇫🇷🇩🇪🇮🇹',
+      '47 pairs before the leash ran out. keep up:',
+      'https://barks.goodboys.club/c/?s=47&l=fr.de.it',
+    ]);
+  });
+
+  it('grows a flag with every language spoken', () => {
+    expect(postText(barks({ langs: ['fr'] }), ['de', 'ja', 'fr', 'en']).split('\n')[1]).toBe('🇬🇧🇫🇷🇩🇪🇯🇵');
+    // The languages just played count, even one borrowed from a rival for the duel.
+    expect(flagsOf(barks(), ['fr'])).toEqual(['fr', 'de', 'it']);
+    expect(flagsOf(round({ target: 'it' }), ['fr'])).toEqual(['fr', 'it']);
+  });
+
+  it('brags after a win', () => {
+    expect(claimOf(barks({ rival: 30 }))).toBe('I won, 47 to 30.');
+    expect(claimOf(barks({ rival: 60 }))).toBe('47 pairs before the leash ran out.');
+  });
+
+  it('punctuates as each language does', () => {
+    expect(postText(barks({ known: 'fr' }), []).split('\n')[2]).toBe('47 paires avant la fin de la laisse. suis-moi si tu peux\u00a0:');
+    expect(lead('甲。', '乙', 'zh')).toBe('甲。乙：');
+    expect(upper('Ελληνικά', 'el')).toBe('ΕΛΛΗΝΙΚΑ');
+    expect(scoreLine({ score: 5, seconds: null })).toBe('5/7');
+    expect(scoreLine({ score: 5, seconds: 125 })).toBe('5/7 · 2:05');
+  });
+
+  it('opens the X composer with the whole text', () => {
+    const text = postText(barks(), []);
+    expect(new URL(xComposerUrl(text)).searchParams.get('text')).toBe(text);
+  });
+});
+
+describe('the badge', () => {
+  const height = (width: number) => (width * 2) / 3;
+
+  it('reads top to bottom: the name, barks, the pairs, then the flags struck on the plate', () => {
+    const badge = badgeOf(barks(), 'Rex', ['fr']);
+    expect(badge.stamps.map((s) => s.text)).toEqual(['REX', 'BARKS', '47']);
+    expect(badge.flags.map((f) => f.lang)).toEqual(['fr', 'de', 'it']);
+    expect(badge.strike).toBeNull();
+    expect(badge.polished).toBe(false);
+    expect(badgeOf(barks(), '', []).stamps.map((s) => s.text)).toEqual(['BARKS', '47']);
+  });
+
+  it('is struck the same way for a level, with its score', () => {
+    expect(badgeOf(round(), '', ['fr']).stamps.map((s) => s.text)).toEqual(['FRANÇAIS', '6/7']);
+    expect(badgeOf(round({ target: 'ru' }), 'Rex', []).stamps.map((s) => s.text)).toEqual(['REX', 'РУССКИЙ', '6/7']);
+    expect(badgeOf(round({ target: 'ru' }), 'Rex', []).flags.map((f) => f.lang)).toEqual(['ru']);
+    const perfect = badgeOf(round({ score: 7, target: 'el' }), '', []);
+    expect(perfect.strike).toEqual({ text: PERFECT.el, good: true, lang: 'el' });
+    expect(perfect.polished).toBe(true);
+  });
+
+  it('takes a second strike after a duel', () => {
+    expect(badgeOf(barks({ rival: 12 }), '', []).strike).toEqual({ text: 'WINNER', good: true, lang: 'en' });
+    expect(badgeOf(barks({ rival: 47 }), '', []).strike).toMatchObject({ text: 'SIDE BY SIDE', good: false });
+    expect(badgeOf(barks({ rival: 90 }), '', []).strike).toMatchObject({ text: 'AGAIN, PUP', good: false });
+  });
+
+  it('keeps every flag, the score and the strike inside the plate without touching', () => {
+    for (let count = 1; count <= LANGS.length; count += 1) {
+      for (const rival of [null, 12]) {
+        for (const name of ['', 'Rex']) {
+          const badge = badgeOf(barks({ langs: LANGS.slice(0, count), rival }), name, []);
+          expect(badge.flags).toHaveLength(count);
+          const floor = rival === null ? ROOM.bottom : STRIKE.top;
+          for (const flag of badge.flags) {
+            expect(flag.x).toBeGreaterThanOrEqual(ROOM.left - 0.01);
+            expect(flag.x + flag.width).toBeLessThanOrEqual(ROOM.left + ROOM.width + 0.01);
+            expect(flag.y + height(flag.width)).toBeLessThanOrEqual(floor + 0.01);
+            expect(flag.width).toBeGreaterThanOrEqual(rival === null ? 22 : 16);
+          }
+          // No two flags overlap.
+          for (const a of badge.flags) {
+            for (const b of badge.flags) {
+              if (a === b) continue;
+              const apart = a.x + a.width <= b.x + 0.01 || b.x + b.width <= a.x + 0.01 || a.y + height(a.width) <= b.y + 0.01 || b.y + height(b.width) <= a.y + 0.01;
+              expect(apart, `${count} flags`).toBe(true);
+            }
+          }
+          // The score sits between the heading and the flags, and stays big enough to read on a phone.
+          const score = badge.stamps.at(-1)!;
+          const heading = badge.stamps.at(-2)!;
+          const top = Math.min(...badge.flags.map((f) => f.y));
+          expect(score.y).toBeLessThan(top);
+          expect(score.y - score.max * 0.72).toBeGreaterThanOrEqual(heading.y + 4);
+          // A second strike never squeezes the score below half its size.
+          expect(score.max).toBeGreaterThanOrEqual(rival === null ? 80 : 50);
+        }
+      }
+    }
+  });
+
+  it('lays out one row up to six flags, two rows beyond, centred', () => {
+    const rows = (count: number) => new Set(flagSpots(LANGS.slice(0, count), 230).spots.map((s) => s.y)).size;
+    expect([1, 6, 7, 12].map(rows)).toEqual([1, 1, 2, 2]);
+    const [only] = flagSpots(['fr'], 230).spots;
+    expect(only!.x + only!.width / 2).toBeCloseTo(100);
+    expect(flagSpots([], 230)).toEqual({ spots: [], top: 230 });
+  });
+
+  it('keeps wide signs inside the plate', () => {
+    expect(fitStamp('ACADEMY', 60, 210)).toBe(60);
+    expect(fitStamp('日本語', 90, 160)).toBe(53);
+    expect(fitStamp('6/7', 86, 160)).toBe(86);
+  });
+});
+
+describe('links out', () => {
+  it('say where they came from', () => {
+    for (const placement of ['home', 'reward', 'barks'] as const) {
+      for (const [link, host] of [[profileLink(placement), 'kinkverse.org'], [boutiqueLink(placement), 'goodboys.club']] as const) {
+        const url = new URL(link.href);
+        expect(url.protocol + url.host + url.pathname).toBe(`https:${host}/`);
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+          utm_source: 'barks', utm_medium: 'referral', utm_campaign: 'barks', utm_content: placement,
+        });
+      }
+    }
+    expect(profileLink('home').label).toBe('Create Kinkverse profile');
+    expect(boutiqueLink('home').label).toBe('Good Boys Club boutique');
+  });
+});
+
+describe('twelve languages', () => {
+  const walk = (value: unknown, path: string, out: Map<string, unknown>) => {
+    if (value && typeof value === 'object') for (const [key, inner] of Object.entries(value)) walk(inner, `${path}.${key}`, out);
+    else out.set(path, value);
+  };
+  const leaves = (lang: Lang) => {
+    const out = new Map<string, unknown>();
+    walk(STRINGS[lang], '', out);
+    return out;
+  };
+
+  it('have a flag, a name and a voice each', () => {
+    expect(LANGS).toEqual(['en', 'fr', 'de', 'it', 'es', 'pt', 'nl', 'pl', 'el', 'ru', 'zh', 'ja']);
+    for (const lang of LANGS) {
+      expect(FLAGS[lang].length).toBeGreaterThan(1);
+      expect(flagMarkup(lang, 0, 0, 60)).toMatch(/^<svg[^>]+viewBox="0 0 60 40">.+<\/svg>$/);
+      expect(FLAG_EMOJI[lang]).toMatch(/^\p{Regional_Indicator}{2}$/u);
+      expect(ENDONYM[lang].length).toBeGreaterThan(1);
+      expect(HTML_LANG[lang].startsWith(lang)).toBe(true);
+      expect(nextLang(lang, lang === 'en' ? 'fr' : 'en')).not.toBe(lang);
+    }
+    // The owner's picks: United Kingdom, Spain, Brazil.
+    expect([FLAG_EMOJI.en, FLAG_EMOJI.es, FLAG_EMOJI.pt]).toEqual(['🇬🇧', '🇪🇸', '🇧🇷']);
+    expect(HTML_LANG.pt).toBe('pt-BR');
+  });
+
+  it('say the same things: every interface has every text', () => {
+    const reference = [...leaves('en').keys()].sort();
+    for (const lang of LANGS) {
+      const mine = leaves(lang);
+      expect([...mine.keys()].sort(), lang).toEqual(reference);
+      for (const [path, value] of mine) {
+        if (typeof value === 'string') expect(value.trim().length, `${lang}${path}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('fill every blank in every sentence', () => {
+    for (const known of LANGS) {
+      const t = STRINGS[known];
+      const said = [
+        ...LANGS.flatMap((l) => [t.joke(l), t.cue('sir', l), t.cue('pup', l), t.cueBark(l), t.cueBuild(l), t.barkQuestion(l), t.thatIs(l), t.nowIn(l),
+          ...DECKS.map((deck) => t.reward(deck, l))]),
+        ...STAGES.flatMap((s) => [t.stage(s), t.level(s), t.start(s), t.locked(s), ...(s === 1 ? [] : [t.intro(s)])]),
+        ...[0, 1, 2, 3, 5, 12, 21, 22, 47, 101].flatMap((n) => [t.pairs(n), t.bestPairs(n), t.z.end(n), t.z.challenge(n), t.share.zClaim(n), t.progress(n), t.reviewsLeft(n)]),
+        ...(['won', 'tied', 'lost'] as const).flatMap((v) => [t.z.verdict(v, 47, 30), t.z.stamp[v]]),
+        t.best('6/7 · 0:48'), t.scoreIn('6/7', '0:48'), t.progressOf(2, 5),
+        t.share.zClaimWon(47, 30), t.share.zDare, t.tagline, t.enterSound, t.enterMuted, t.saved, t.yourLangs,
+      ];
+      for (const line of said) {
+        expect(line, known).not.toMatch(/[{}]|undefined|NaN|\[object/);
+        expect(line.trim().length, known).toBeGreaterThan(0);
+      }
+      expect(t.intro(1)).toBe('');
+      expect(t.level(2)).toContain(String(levelOf(2)));
+      expect(t.level('barks')).toContain('6');
+      expect(t.enterSound).toContain('18');
+      expect(t.enterMuted).toContain('18');
+    }
+    expect(STRINGS.en.tagline).toBe('woof woof. good boy.');
+    expect(STRINGS.en.level(2)).toBe('level 2 · at heel');
+    expect(STRINGS.pl.pairs(22)).toBe('22 pary');
+    expect(STRINGS.ru.pairs(47)).toBe('47 пар');
+  });
+
+  it('have the 24 lines each, all different, and four lines of praise', () => {
+    for (const lang of LANGS) {
+      const lines = ROW_IDS.map((id) => PHRASES[lang][id]);
+      expect(lines).toHaveLength(24);
+      expect(new Set(lines).size).toBe(24);
+      expect(lines.every((line) => line.trim() === line && line.length > 1 && !line.includes('|'))).toBe(true);
+      expect(new Set([...PRAISE[lang].map((p) => p.text), STREAK_PRAISE[lang].text]).size).toBe(4);
+      expect(PRAISE[lang].map((p) => p.id)).toEqual(['p0', 'p1', 'p2']);
+      expect(STREAK_PRAISE[lang].id).toBe('streak');
+      expect(PERFECT[lang].length).toBeGreaterThan(1);
+    }
+  });
+
+  it('have one voice clip per line, the same list the voice script reads', () => {
+    const lines = JSON.parse(readFileSync('scripts/voices/lines.json', 'utf8')) as { lang: Lang; id: string; text: string }[];
+    expect(lines).toHaveLength(LANGS.length * 28);
+    const wanted = LANGS.flatMap((lang) => clipIds(lang).map((id) => `${lang}/${id}`)).sort();
+    expect(lines.map((line) => `${line.lang}/${line.id}`).sort()).toEqual(wanted);
+    for (const line of lines) {
+      const praise = [...PRAISE[line.lang], STREAK_PRAISE[line.lang]].find((p) => p.id === line.id);
+      expect(line.text).toBe(praise ? praise.text : PHRASES[line.lang][line.id as (typeof ROW_IDS)[number]]);
+    }
+    expect(clipUrl('pt', 'bark')).toBe('/voice/pt/bark.mp3');
+  });
+});

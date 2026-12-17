@@ -1,0 +1,24 @@
+export const GAME_NAME = 'Good Boys Club Academy';
+/** Stamped next to the Good Boys Club logo, which already says the rest. */
+export const GAME_STAMP = 'ACADEMY';
+export const GAME_SHORT = 'GBC Academy';
+/** What gets shared, the picture and the post, carries the club's name alone. */
+export const SHARE_NAME = 'Good Boys Club';
+/** The last level, and the one score there is to show off. Same word in every language. */
+export const BARKS = 'BARKS';
+
+/** Public address. Share text and duel links always point here. */
+export const SITE_HOST = 'barks.goodboys.club';
+export const SITE_URL = `https://${SITE_HOST}`;
+
+/** Where in the game a link out was shown. */
+export type Placement = 'home' | 'reward' | 'barks';
+
+const tagged = (base: string, placement: Placement) =>
+  `${base}?utm_source=barks&utm_medium=referral&utm_campaign=barks&utm_content=${placement}`;
+
+/** Same labels and destinations in every language. */
+export const profileLink = (placement: Placement) =>
+  ({ label: 'Create Kinkverse profile', href: tagged('https://kinkverse.org/', placement) }) as const;
+export const boutiqueLink = (placement: Placement) =>
+  ({ label: 'Good Boys Club boutique', href: tagged('https://goodboys.club/', placement) }) as const;

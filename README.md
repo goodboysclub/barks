@@ -1,0 +1,74 @@
+# Good Boys Club Academy
+
+A tiny language game for consenting adult human pups and good boys. Twelve languages, in every direction. Static, offline-ready, no backend, no third-party request.
+
+```bash
+npm ci
+npm run dev        # http://localhost:5180
+npm run build      # type check, build, duel page → dist/
+npm run preview    # serves dist/ on http://localhost:4180
+npm test
+npm run assets     # redraws icons and link previews in public/
+npm run voices     # speaks the lines into public/voice/ (see "The handler's voice")
+```
+
+Node 22.18 or later.
+
+## The game
+
+- **Twelve languages**: English, French, German, Italian, Spanish, Portuguese (Brazil), Dutch, Polish, Greek, Russian, Mandarin, Japanese. The interface follows the language the player speaks.
+- **Five levels per language**: first words, at heel, ask nicely, after dark, fetch. Seven questions each, timed. Finishing a level opens the next.
+- **Barks**, the sixth level: match pairs against a leash that runs out, slow at first, then faster. It mixes every language whose first level is done. It opens after the first level.
+- **One card to post**: the barks badge. It carries the pup name, the pairs, and a flag for every language spoken. A level has no card of its own.
+
+## Where things are
+
+| | |
+|---|---|
+| `src/data/rows.ts`, `src/data/vocab/` | The 24 lines: who says them, which level, one file per language. The only place to edit a phrase. |
+| `src/data/praise.ts` | What the handler says after a good answer. |
+| `src/i18n/strings/` | Everything the interface says, one file per language. |
+| `src/game/` | Level logic, barks, stopwatch, local storage. All pure. |
+| `src/share/` | The badge (`badge.ts`), the picture drawn on the device (`card.ts`), the post, the duel link. |
+| `src/audio/` | Synthesized sounds, and the player for the voice clips. |
+| `src/links.ts` | The name, the public address, the two outgoing links and their `utm` tags. |
+| `scripts/voices/` | The voice pipeline. |
+
+## Deploying
+
+The game is hosted on GitHub Pages at `https://barks.goodboys.club/`. A push to `main` builds and publishes it (`.github/workflows/pages.yml`); nothing else is needed.
+
+- The address is fixed in `src/links.ts`. Its DNS record is a CNAME to `goodboysclub.github.io`.
+- `/c/` is the page behind every duel link, with its own link preview.
+- A new version takes over at the next launch, never mid-level: close the tab and open it again to see it.
+
+## Duel links
+
+`/c/?s=47&l=fr.de.it` means 47 pairs, on a board that mixed French, German and Italian. The link holds nothing else. The pup name appears only on the picture the player chooses to post.
+
+## The handler's voice
+
+The clips are plain MP3 files in `public/voice/<language>/<line>.mp3`, made once on a Mac. The game never calls a speech service.
+
+`npm run voices` runs `scripts/voices/run.sh`. It needs `uv` and `ffmpeg`, and Apple Silicon.
+
+1. Chatterbox Multilingual 0.1.7 speaks every line of `scripts/voices/lines.json` several times, in the timbre of `scripts/voices/reference.wav`.
+2. Whisper listens to every take.
+3. The best take of each line becomes the MP3. `report.json` lists what was heard and which clips could not be confirmed.
+
+It only speaks again the lines whose text, reference or settings changed.
+
+- **Change a line**: edit the vocabulary, run `node scripts/voices/lines.mjs` to refresh `lines.json`, then `npm run voices`.
+- **After any clip changes**: raise the number in `VOICE_CACHE` (`src/audio/voice.ts`). Clips already heard are kept on the device under that name.
+- **Change the voice**: replace `reference.wav` with ten seconds of a voice you have the right to use, then `npm run voices`.
+- **Free the disk**: the models and packages sit outside the project, about 19 GB. Delete `~/.cache/huggingface/hub/models--ResembleAI--chatterbox`, the Whisper and Kokoro folders next to it and `~/.pkuseg`, then run `uv cache clean`.
+
+Without clips the game still plays: the question that is normally heard is shown in writing.
+
+## Saved on the device
+
+Languages, best score and time per level and per language learned, best barks run, sound choice and pup name, under `barks:v1`. "Reset progress" on the start screen erases it. The 18+ confirmation is never saved: it is asked at every launch, before any adult line is shown and before any sound.
+
+## Not in the game
+
+No account, no statistics, no camera or microphone. The only links out are the Kinkverse profile and the Good Boys Club boutique.

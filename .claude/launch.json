@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "barks-preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 4180 }
+  ]
+}

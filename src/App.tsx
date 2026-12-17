@@ -1,0 +1,252 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { Sfx } from './audio/sfx.ts';
+import type { Voice } from './audio/voice.ts';
+import { STAGES, type Stage } from './data/vocab.ts';
+import { createRound, scoreOf, type RoundState } from './game/round.ts';
+import type { Rng } from './game/rng.ts';
+import { isOpen, nextUp, spoken, barkLangs, type Saved, type Store } from './game/storage.ts';
+import { createBarks, type BarksState } from './game/barks.ts';
+import { HTML_LANG, LANGS, defaultTarget, detectKnown, type Lang } from './i18n/lang.ts';
+import { STRINGS } from './i18n/strings.ts';
+import type { Challenge } from './share/challenge.ts';
+import type { Result } from './share/text.ts';
+import { LevelUp } from './ui/LevelUp.tsx';
+import { Play } from './ui/Play.tsx';
+import { Reward } from './ui/Reward.tsx';
+import { Start } from './ui/Start.tsx';
+import { Barks } from './ui/Barks.tsx';
+
+export interface AppProps {
+  readonly store: Store;
+  readonly sfx: Sfx;
+  readonly voice: Voice;
+  /** Memory only: every fresh launch asks again. */
+  readonly session: { adult: boolean };
+  readonly languages: readonly string[];
+  readonly challenge: Challenge | null;
+  readonly rng?: Rng;
+}
+
+interface Choice {
+  readonly known: Lang;
+  readonly target: Lang;
+}
+
+type View =
+  | { readonly name: 'start'; readonly returning: boolean }
+  | { readonly name: 'play'; readonly id: number; readonly round: RoundState }
+  | { readonly name: 'barks'; readonly id: number; readonly game: BarksState }
+  | { readonly name: 'reward'; readonly result: Result; readonly improved: boolean; readonly opened: readonly Stage[] }
+  | { readonly name: 'levelup'; readonly stage: Stage; readonly opened: readonly Stage[] };
+
+function firstChoice(saved: Saved, languages: readonly string[]): Choice {
+  const known = saved.known ?? detectKnown(languages);
+  return { known, target: saved.target && saved.target !== known ? saved.target : defaultTarget(known) };
+}
+
+/** The first language, after `target`, that the player does not bark in yet. */
+function nextToLearn(saved: Saved, known: Lang, target: Lang): Lang | null {
+  const from = LANGS.indexOf(target);
+  const order = [...LANGS.slice(from + 1), ...LANGS.slice(0, from)];
+  const barks = spoken(saved);
+  return order.find((lang) => lang !== known && !barks.includes(lang)) ?? null;
+}
+
+export function App({ store, sfx, voice, session, languages, challenge, rng = Math.random }: AppProps) {
+  const [saved, setSaved] = useState(() => store.get());
+  const [choice, setChoice] = useState(() => firstChoice(store.get(), languages));
+  /** The level picked by hand. Otherwise the game proposes the next one to earn. */
+  const [picked, setPicked] = useState<Stage | null>(() => (challenge ? 'barks' : null));
+  const [view, setView] = useState<View>({ name: 'start', returning: false });
+  const [adult, setAdult] = useState(session.adult);
+  const t = STRINGS[choice.known];
+  const stage = picked ?? nextUp(saved, choice.target);
+
+  useEffect(() => {
+    document.documentElement.lang = HTML_LANG[choice.known];
+  }, [choice.known]);
+
+  const choose = (next: Choice) => {
+    setChoice(next);
+    setPicked(null);
+    setSaved(store.update(next));
+  };
+  const setKnown = (known: Lang) => choose({ known, target: known === choice.target ? choice.known : choice.target });
+  const setTarget = (target: Lang) => choose({ target, known: target === choice.known ? choice.target : choice.known });
+
+  const setSound = useCallback((sound: boolean) => {
+    sfx.setEnabled(sound);
+    voice.setEnabled(sound);
+    setSaved(store.update({ sound }));
+  }, [sfx, store, voice]);
+
+  const begin = (at: Stage, next: Choice = choice) => {
+    const before = store.get();
+    setChoice(next);
+    setPicked(at);
+    setSaved(store.update({ ...next, played: true }));
+    const id = Date.now();
+    if (at === 'barks') {
+      // A duel is played on the rival's languages.
+      const theirs = challenge ? challenge.langs.filter((lang) => lang !== next.known) : [];
+      const mine = barkLangs(before, next.known);
+      const langs = theirs.length > 0 ? theirs : mine.length > 0 ? mine : [next.target];
+      setView({ name: 'barks', id, game: createBarks(next.known, langs, rng) });
+    } else {
+      setView({ name: 'play', id, round: createRound(next.known, next.target, at, rng) });
+    }
+  };
+
+  /** The 18+ tap: nothing adult is shown, and nothing makes a sound, before it. */
+  const enter = (sound: boolean) => {
+    session.adult = true;
+    setAdult(true);
+    setSound(sound);
+    voice.unlock();
+    begin(stage);
+  };
+
+  const toggleSound = () => {
+    const sound = !saved.sound;
+    setSound(sound);
+    if (sound) sfx.clink();
+  };
+
+  const goHome = useCallback(() => {
+    setPicked(null);
+    setView({ name: 'start', returning: true });
+  }, []);
+
+  /** Levels that this result has just taken the padlock off. */
+  const openedBy = (before: Saved, after: Saved, { known, target }: Choice) =>
+    STAGES.filter((s) => !isOpen(before, known, target, s) && isOpen(after, known, target, s));
+
+  const finishRound = useCallback((state: RoundState, seconds: number) => {
+    const { known, target, deck } = state;
+    const score = scoreOf(state);
+    const before = store.get();
+    const { saved: after, improved } = store.recordRound(target, deck, { score, seconds });
+    setSaved(after);
+    sfx.finish();
+    setView({
+      name: 'reward',
+      improved,
+      opened: openedBy(before, after, { known, target }),
+      result: { kind: 'round', known, target, deck, score, seconds },
+    });
+  }, [sfx, store]);
+
+  const finishBarks = useCallback((state: BarksState) => {
+    const { known, langs, pairs } = state;
+    const { saved: after, improved } = store.recordBarks({ pairs, langs });
+    setSaved(after);
+    setView({
+      name: 'reward', improved, opened: [],
+      result: { kind: 'barks', known, langs, pairs, rival: challenge ? challenge.pairs : null },
+    });
+  }, [challenge, store]);
+
+  if (view.name === 'play') {
+    return (
+      <Play
+        key={view.id} t={t} round={view.round} sound={saved.sound} sfx={sfx} voice={voice}
+        onSound={toggleSound} onExit={goHome} onFinish={finishRound}
+      />
+    );
+  }
+
+  if (view.name === 'barks') {
+    return (
+      <Barks
+        key={view.id} t={t} game={view.game} rival={challenge ? challenge.pairs : null} sound={saved.sound} sfx={sfx} rng={rng}
+        onSound={toggleSound} onExit={goHome} onFinish={finishBarks}
+      />
+    );
+  }
+
+  if (view.name === 'reward') {
+    const { result } = view;
+    const played: Stage = result.kind === 'barks' ? 'barks' : result.deck;
+    // After barks: back to the level still to earn in this language.
+    const waiting = nextUp(saved, choice.target);
+    const after = played === 'barks' ? (waiting === 'barks' ? undefined : waiting) : STAGES[STAGES.indexOf(played) + 1];
+    const another = nextToLearn(saved, choice.known, choice.target);
+    // Once a language has nothing left to earn comes the first level of the next one.
+    const next = after ? { stage: after, target: choice.target, another: false }
+      : another ? { stage: 1 as Stage, target: another, another: true } : null;
+    return (
+      <Reward
+        t={t}
+        result={result}
+        improved={view.improved}
+        next={next}
+        spoken={spoken(saved)}
+        name={saved.name}
+        sound={saved.sound}
+        onSound={toggleSound}
+        onName={(name) => setSaved(store.update({ name }))}
+        onPoke={() => sfx.clink()}
+        onExit={goHome}
+        onAgain={() => begin(played)}
+        onNext={() => {
+          if (!next) return;
+          if (next.target !== choice.target) choose({ known: choice.known, target: next.target });
+          setPicked(next.stage);
+          setView({ name: 'levelup', stage: next.stage, opened: view.opened });
+        }}
+        onBarks={() => {
+          setPicked('barks');
+          setView({ name: 'levelup', stage: 'barks', opened: view.opened });
+        }}
+      />
+    );
+  }
+
+  if (view.name === 'levelup') {
+    return (
+      <LevelUp
+        t={t}
+        saved={saved}
+        known={choice.known}
+        target={choice.target}
+        stage={view.stage}
+        opened={view.opened}
+        sound={saved.sound}
+        onSound={toggleSound}
+        onExit={goHome}
+        onStart={(at) => begin(at)}
+      />
+    );
+  }
+
+  const duel = stage === 'barks' ? challenge : null;
+  return (
+    <Start
+      t={t}
+      {...choice}
+      stage={stage}
+      open={duel !== null || isOpen(saved, choice.known, choice.target, stage)}
+      saved={saved}
+      adult={adult}
+      duel={duel}
+      focusOnMount={view.returning}
+      onKnown={setKnown}
+      onTarget={setTarget}
+      onSwap={() => choose({ known: choice.target, target: choice.known })}
+      onStage={setPicked}
+      onSound={toggleSound}
+      onReset={() => {
+        const { sound } = store.get();
+        store.reset();
+        // Wiping progress must not turn the sound back on for someone who muted it.
+        const empty = sound ? store.get() : store.update({ sound });
+        setSaved(empty);
+        setPicked(null);
+        setChoice(firstChoice(empty, languages));
+      }}
+      onPoke={() => sfx.clink()}
+      onEnter={enter}
+      onPlay={() => begin(stage)}
+    />
+  );
+}
