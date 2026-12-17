@@ -39,11 +39,15 @@ type View =
   | { readonly name: 'reward'; readonly result: Result; readonly improved: boolean; readonly opened: readonly Stage[] }
   | { readonly name: 'levelup'; readonly stage: DeckId; readonly opened: readonly Stage[] };
 
-/** The languages a challenge mixes: the player's own. A newcomer following a duel link has none yet: he borrows the sender's. */
-function boardLangs(saved: Saved, known: Lang, challenge: Challenge | null): readonly Lang[] {
+/**
+ * The languages a challenge mixes: the player's own.
+ * A newcomer following a duel link has none yet: he borrows the sender's, or plays on the one he is about to learn.
+ */
+function boardLangs(saved: Saved, { known, target }: Choice, challenge: Challenge | null): readonly Lang[] {
   const mine = barkLangs(saved, known);
   if (mine.length > 0 || !challenge) return mine;
-  return challenge.langs.filter((lang) => lang !== known);
+  const theirs = challenge.langs.filter((lang) => lang !== known);
+  return theirs.length > 0 ? theirs : [target];
 }
 
 function firstChoice(saved: Saved, languages: readonly string[]): Choice {
@@ -100,7 +104,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
     const id = Date.now();
     if (at === 'barks') {
       // Every language the player barks in, duel or not.
-      const langs = boardLangs(before, next.known, challenge);
+      const langs = boardLangs(before, next, challenge);
       setView({ name: 'barks', id, game: createBarks(next.known, langs.length > 0 ? langs : [next.target], rng) });
     } else {
       setView({ name: 'play', id, round: createRound(next.known, next.target, at, rng) });
@@ -236,7 +240,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
       stage={stage}
       open={duel !== null || isOpen(saved, choice.known, choice.target, stage)}
       barksOpen={challenge !== null || isOpen(saved, choice.known, choice.target, 'barks')}
-      barksLangs={boardLangs(saved, choice.known, challenge)}
+      barksLangs={boardLangs(saved, choice, challenge)}
       // Before the 18+ tap the card is a toggle: a second tap goes back to the level that was waiting.
       onBarks={() => (adult ? begin('barks') : setPicked(stage === 'barks' ? null : 'barks'))}
       saved={saved}

@@ -26,8 +26,9 @@ function start({ languages = ['en'], challenge = null as Challenge | null, seed 
   const store = createStore(() => localStorage);
   const sfx = { setEnabled: vi.fn(), click: vi.fn(), clink: vi.fn(), error: vi.fn(), finish: vi.fn(), yip: vi.fn() };
   const voice = { setEnabled: vi.fn(), unlock: vi.fn(), warm: vi.fn(), speak: vi.fn(() => Promise.resolve(speaks)), stop: vi.fn() };
-  render(<App store={store} sfx={sfx} voice={voice} session={{ adult: false }} languages={languages} challenge={challenge} rng={seeded(seed)} />);
-  return { sfx, voice, store };
+  const session = { adult: false, busy: false };
+  render(<App store={store} sfx={sfx} voice={voice} session={session} languages={languages} challenge={challenge} rng={seeded(seed)} />);
+  return { sfx, voice, store, session };
 }
 
 const en = STRINGS.en;
@@ -761,6 +762,25 @@ describe('the reward', () => {
     start({ saved: store.get() });
     expect(document.querySelector('.gift')).toBeNull();
     expect(document.querySelectorAll('.outside a')).toHaveLength(2);
+  });
+
+  it('tells the page when a new version may be shown: on the home screen, never on a run or its result', () => {
+    const { session } = start();
+    expect(session).toEqual({ adult: false, busy: false });
+    enter();
+    expect(session).toEqual({ adult: true, busy: true });
+    playRound('en', 'fr');
+    expect(document.querySelector('.reward')).toBeTruthy();
+    expect(session.busy).toBe(true);
+    fireEvent.click(button(en.exit));
+    expect(session.busy).toBe(false);
+  });
+
+  it('a duel link with nothing to borrow runs on the language about to be learned, and the card shows it', () => {
+    start({ challenge: { langs: ['en'], pairs: 2, name: '' } });
+    expect(document.querySelectorAll('.challenge-flags .flag')).toHaveLength(1);
+    enter();
+    expect(new Set(column('last').map((b) => b.lang))).toEqual(new Set(['fr']));
   });
 
   it('asks no name after a level: only the challenge is shared', () => {
