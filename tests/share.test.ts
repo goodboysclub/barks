@@ -247,13 +247,13 @@ describe('twelve languages', () => {
     for (const known of LANGS) {
       const t = STRINGS[known];
       const said = [
-        ...LANGS.flatMap((l) => [t.joke(l), t.cue('sir', l), t.cue('pup', l), t.cueBark(l), t.cueBuild(l), t.barkQuestion(l), t.thatIs(l), t.nowIn(l)]),
+        ...LANGS.flatMap((l) => [t.cue('sir', l), t.cue('pup', l), t.cueBark(l), t.cueBuild(l), t.barkQuestion(l), t.thatIs(l), t.nowIn(l)]),
         ...STAGES.flatMap((s) => [t.stage(s), t.level(s), t.start(s), t.locked(s), ...(s === 1 || s === 'barks' ? [] : [t.intro(s)])]),
         ...[0, 1, 2, 3, 5, 12, 21, 22, 47, 101].flatMap((n) => [t.pairs(n), t.bestPairs(n), t.z.done(n), t.z.challenge('', n), t.z.challenge('Rex', n), t.share.zClaim(n), t.progress(n), t.reviewsLeft(n)]),
         ...(['won', 'tied'] as const).flatMap((v) => [t.z.verdict[v], t.z.stamp[v]]),
         t.z.versus('', 30), t.z.versus('Rex', 30), t.z.time, t.nameAsk, t.gift.earned, t.gift.offer, t.gift.code, t.gift.copied,
         t.best('6/7 · 0:48'), t.scoreIn('6/7', '0:48'), t.progressOf(2, 5),
-        t.share.zClaimWon(47, 30), t.share.zDare, t.tagline, t.enterSound, t.enterMuted, t.saved, t.yourLangs,
+        t.share.zClaimWon(47, 30), t.share.zDare, t.tagline, t.enterSound, t.enterMuted, t.z.playShare,
       ];
       for (const line of said) {
         expect(line, known).not.toMatch(/[{}]|undefined|NaN|\[object/);

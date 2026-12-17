@@ -25,7 +25,7 @@ function noteOf(t: Strings, saved: Saved, known: Lang, target: Lang, stage: Deck
   return best ? t.best(scoreLine(best)) : null;
 }
 
-/** The five levels in a row, each one played, waiting, or padlocked. The challenge has its own card. */
+/** The five levels in a row, each one played, waiting, or padlocked. The screen that shows them names the one picked. */
 export function Path({ t, saved, known, target, selected, opened = [], onSelect }: Props) {
   const next = nextUp(saved, target);
   return (
@@ -47,15 +47,6 @@ export function Path({ t, saved, known, target, selected, opened = [], onSelect 
           );
         })}
       </div>
-      {/* Empty while the challenge is what is picked: its card says the rest. */}
-      <p className="path-name" aria-hidden="true">
-        {selected !== 'barks' && (
-          <>
-            <strong>{t.level(selected)}</strong>
-            {noteOf(t, saved, known, target, selected) && <span>{noteOf(t, saved, known, target, selected)}</span>}
-          </>
-        )}
-      </p>
     </fieldset>
   );
 }

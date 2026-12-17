@@ -10,7 +10,7 @@ type StageKey = `${Stage}`;
 
 /**
  * One interface language, as plain text. `{in}` is replaced by "in French";
- * `{n}`, `{a}`, `{b}`, `{score}`, `{time}`, `{name}`, `{city}`, `{pairs}`, `{done}` and `{total}` by their values.
+ * `{n}`, `{a}`, `{b}`, `{score}`, `{time}`, `{name}`, `{pairs}`, `{done}` and `{total}` by their values.
  * In the challenge texts `{name}` is whoever sent the duel link.
  */
 export interface Dict {
@@ -19,17 +19,12 @@ export interface Dict {
   readonly inLang: Record<Lang, string>;
   /** "that’s French" */
   readonly isLang: Record<Lang, string>;
-  /** Where you land, with its preposition when the language needs one. Russian has its own joke. */
-  readonly city: Record<Exclude<Lang, 'ru'>, string>;
   /** "47 pairs", with the plural the language needs. */
   pairs(n: number): string;
-  readonly joke: string;
-  readonly jokeRu: string;
   readonly tagline: string;
   readonly iSpeak: string;
   readonly teachMe: string;
   readonly swap: string;
-  readonly addLang: string;
   readonly notice: string;
   readonly enterSound: string;
   readonly enterMuted: string;
@@ -38,8 +33,6 @@ export interface Dict {
   readonly resetSure: string;
   readonly resetDone: string;
   readonly path: string;
-  readonly saved: string;
-  readonly yourLangs: string;
   readonly stages: Record<StageKey, string>;
   readonly level: string;
   readonly best: string;
@@ -84,6 +77,8 @@ export interface Dict {
   readonly again: string;
   readonly z: {
     readonly sub: string;
+    /** On the challenge's card, before a first run: what it is for. */
+    readonly playShare: string;
     readonly mixed: string;
     readonly how: string;
     readonly faster: string;
@@ -130,11 +125,9 @@ export interface Dict {
 /** What the screens call. Built once per language from its `Dict`. */
 export interface Strings {
   tagline: string;
-  joke(target: Lang): string;
   iSpeak: string;
   teachMe: string;
   swap: string;
-  addLang: string;
   notice: string;
   enterSound: string;
   enterMuted: string;
@@ -143,8 +136,6 @@ export interface Strings {
   resetSure: string;
   resetDone: string;
   path: string;
-  saved: string;
-  yourLangs: string;
   stage(stage: Stage): string;
   /** "level 2 · at heel". The challenge has no number: "barks challenge". */
   level(stage: Stage): string;
@@ -192,6 +183,7 @@ export interface Strings {
   pairs(n: number): string;
   z: {
     sub: string;
+    playShare: string;
     mixed: string;
     how: string;
     faster: string;
@@ -255,7 +247,6 @@ export function build(d: Dict): Strings {
   return {
     ...top,
     gloss: d.gloss,
-    joke: (target) => (target === 'ru' ? say(d.jokeRu) : say(d.joke, { city: d.city[target] })),
     stage: (stage) => d.stages[stage],
     level: (stage) => (stage === 'barks' ? d.stages.barks : say(d.level, { n: levelOf(stage), name: d.stages[stage] })),
     best: (score) => say(d.best, { score }),

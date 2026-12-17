@@ -246,6 +246,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
       saved={saved}
       adult={adult}
       duel={duel}
+      invited={challenge !== null}
       focusOnMount={view.returning}
       onKnown={setKnown}
       onTarget={setTarget}
