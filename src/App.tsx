@@ -4,7 +4,7 @@ import type { Voice } from './audio/voice.ts';
 import { DECKS, STAGES, type DeckId, type Stage } from './data/vocab.ts';
 import { createRound, scoreOf, type RoundState } from './game/round.ts';
 import type { Rng } from './game/rng.ts';
-import { isOpen, nextUp, spoken, barkLangs, type Saved, type Store } from './game/storage.ts';
+import { barkLangs, cleared, isOpen, nextUp, spoken, type Saved, type Store } from './game/storage.ts';
 import { createBarks, type BarksState } from './game/barks.ts';
 import { HTML_LANG, LANGS, defaultTarget, detectKnown, type Lang } from './i18n/lang.ts';
 import { STRINGS } from './i18n/strings.ts';
@@ -20,8 +20,8 @@ export interface AppProps {
   readonly store: Store;
   readonly sfx: Sfx;
   readonly voice: Voice;
-  /** Memory only: every fresh launch asks again. */
-  readonly session: { adult: boolean };
+  /** Memory only: every fresh launch asks again. `busy` anywhere but on the home screen. */
+  readonly session: { adult: boolean; busy?: boolean };
   readonly languages: readonly string[];
   readonly challenge: Challenge | null;
   readonly rng?: Rng;
@@ -38,6 +38,17 @@ type View =
   | { readonly name: 'barks'; readonly id: number; readonly game: BarksState }
   | { readonly name: 'reward'; readonly result: Result; readonly improved: boolean; readonly opened: readonly Stage[] }
   | { readonly name: 'levelup'; readonly stage: DeckId; readonly opened: readonly Stage[] };
+
+/**
+ * The languages a challenge mixes: the player's own.
+ * A newcomer following a duel link has none yet: he borrows the sender's, or plays on the one he is about to learn.
+ */
+function boardLangs(saved: Saved, { known, target }: Choice, challenge: Challenge | null): readonly Lang[] {
+  const mine = barkLangs(saved, known);
+  if (mine.length > 0 || !challenge) return mine;
+  const theirs = challenge.langs.filter((lang) => lang !== known);
+  return theirs.length > 0 ? theirs : [target];
+}
 
 function firstChoice(saved: Saved, languages: readonly string[]): Choice {
   const known = saved.known ?? detectKnown(languages);
@@ -66,6 +77,11 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
     document.documentElement.lang = HTML_LANG[choice.known];
   }, [choice.known]);
 
+  // A new version never lands on a run or on its result: main.tsx reads this before it reloads.
+  useEffect(() => {
+    session.busy = view.name !== 'start';
+  }, [session, view.name]);
+
   const choose = (next: Choice) => {
     setChoice(next);
     setPicked(null);
@@ -87,11 +103,9 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
     setSaved(store.update({ ...next, played: true }));
     const id = Date.now();
     if (at === 'barks') {
-      // A duel is played on the rival's languages.
-      const theirs = challenge ? challenge.langs.filter((lang) => lang !== next.known) : [];
-      const mine = barkLangs(before, next.known);
-      const langs = theirs.length > 0 ? theirs : mine.length > 0 ? mine : [next.target];
-      setView({ name: 'barks', id, game: createBarks(next.known, langs, rng) });
+      // Every language the player barks in, duel or not.
+      const langs = boardLangs(before, next, challenge);
+      setView({ name: 'barks', id, game: createBarks(next.known, langs.length > 0 ? langs : [next.target], rng) });
     } else {
       setView({ name: 'play', id, round: createRound(next.known, next.target, at, rng) });
     }
@@ -142,7 +156,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
     setSaved(after);
     setView({
       name: 'reward', improved, opened: [],
-      result: { kind: 'barks', known, langs, pairs, rival: challenge ? challenge.pairs : null },
+      result: { kind: 'barks', known, langs, pairs, rival: challenge ? challenge.pairs : null, rivalName: challenge?.name ?? '' },
     });
   }, [challenge, store]);
 
@@ -158,7 +172,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
   if (view.name === 'barks') {
     return (
       <Barks
-        key={view.id} t={t} game={view.game} rival={challenge ? challenge.pairs : null} sound={saved.sound} sfx={sfx} rng={rng}
+        key={view.id} t={t} game={view.game} duel={challenge} sound={saved.sound} sfx={sfx} rng={rng}
         onSound={toggleSound} onExit={goHome} onFinish={finishBarks}
       />
     );
@@ -182,6 +196,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
         next={next}
         spoken={spoken(saved)}
         name={saved.name}
+        gift={result.kind === 'round' && cleared(saved, result.target) === DECKS.length}
         sound={saved.sound}
         onSound={toggleSound}
         onName={(name) => setSaved(store.update({ name }))}
@@ -225,6 +240,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
       stage={stage}
       open={duel !== null || isOpen(saved, choice.known, choice.target, stage)}
       barksOpen={challenge !== null || isOpen(saved, choice.known, choice.target, 'barks')}
+      barksLangs={boardLangs(saved, choice, challenge)}
       // Before the 18+ tap the card is a toggle: a second tap goes back to the level that was waiting.
       onBarks={() => (adult ? begin('barks') : setPicked(stage === 'barks' ? null : 'barks'))}
       saved={saved}

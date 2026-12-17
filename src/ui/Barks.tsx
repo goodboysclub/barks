@@ -4,12 +4,13 @@ import { RULES, levelOf, pause, remaining, resume, tap, tick, type Card, type Si
 import type { Rng } from '../game/rng.ts';
 import { HTML_LANG, typo } from '../i18n/lang.ts';
 import type { Strings } from '../i18n/strings.ts';
+import type { Challenge } from '../share/challenge.ts';
 import { Flag } from './Flags.tsx';
 import { CloseIcon } from './Icons.tsx';
 import { buzz } from './motion.ts';
 import { SoundToggle } from './SoundToggle.tsx';
 
-/** The board stays up for a moment when the leash runs out, so the end is seen. */
+/** The board stays up for a moment when the clock runs out, so the end is seen. */
 const END_MS = 900;
 const FLASH_MS = 380;
 /** Left column on 1-5, right column on 6-0. */
@@ -21,8 +22,8 @@ const KEYS: Record<string, [Side, number]> = {
 interface Props {
   readonly t: Strings;
   readonly game: BarksState;
-  /** Pairs to beat, when played from a duel link. */
-  readonly rival: number | null;
+  /** Who to beat, when played from a duel link. */
+  readonly duel: Challenge | null;
   readonly sound: boolean;
   readonly sfx: Sfx;
   readonly rng?: Rng;
@@ -31,8 +32,8 @@ interface Props {
   onFinish(state: BarksState): void;
 }
 
-/** The last level: match pairs across every language earned, against a leash that keeps shortening. No voice here. */
-export function Barks({ t, game, rival, sound, sfx, rng = Math.random, onSound, onExit, onFinish }: Props) {
+/** The challenge: match pairs across every language earned, against a clock that keeps shortening. No voice here. */
+export function Barks({ t, game, duel, sound, sfx, rng = Math.random, onSound, onExit, onFinish }: Props) {
   const [state, setState] = useState(game);
   const live = useRef(game);
   const bar = useRef<HTMLSpanElement>(null);
@@ -161,8 +162,8 @@ export function Barks({ t, game, rival, sound, sfx, rng = Math.random, onSound, 
           <span className="sr-only">{t.pairs(state.pairs)}</span>
         </p>
         <p className="barks-note">
-          {over ? t.z.end(state.pairs)
-            : state.status === 'ready' ? (rival === null ? t.z.how : t.z.challenge(rival))
+          {over ? t.z.time
+            : state.status === 'ready' ? (duel === null ? t.z.how : t.z.challenge(duel.name, duel.pairs))
               : level > 0 ? <b key={level}>{t.z.faster}</b>
                 : state.langs.length > 1 ? t.z.mixed : t.z.sub}
         </p>

@@ -10,13 +10,13 @@ const block = /<!-- share:start -->[\s\S]*<!-- share:end -->/;
 if (!block.test(shell)) throw new Error('index.html lost its share block');
 
 const en = STRINGS.en;
-// The pairs to beat and the languages travel in the link, not in the page.
+// The pairs to beat, the languages and the sender's name travel in the link, not in the page.
 // A shared score reads the same in the post, on the card and in this preview: the club, then the challenge.
 const meta = [
   ['property', 'og:type', 'website'],
   ['property', 'og:site_name', SHARE_NAME],
   ['property', 'og:title', `${SHARE_NAME} · ${CHALLENGE}`],
-  ['property', 'og:description', `${en.z.sub}. ${en.share.zDare}.`],
+  ['property', 'og:description', `${en.z.sub} ${en.share.zDare}.`],
   ['property', 'og:url', `${SITE_URL}${CHALLENGE_PAGE}`],
   ['property', 'og:image', `${SITE_URL}/og/barks.png`],
   ['property', 'og:image:width', '1200'],

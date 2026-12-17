@@ -78,7 +78,7 @@ const jobs = [
     // The preview of a shared score wears the club's label alone, as the card does.
     stamps: challenge.map((value, i) => (i === 0 ? { value, size: 60, y: 128 } : { value, size: 31, y: 160 })), bright: true, named: false,
     lines: [
-      { value: 'someone is off the leash.', size: 64, y: 290, fill: C.ink },
+      { value: 'think you can beat my score?', size: 64, y: 290, fill: C.ink },
       { value: `${STRINGS.en.share.zDare}.`, size: 128, y: 410, fill: C.accent },
     ],
   }), 'og/barks.png'),

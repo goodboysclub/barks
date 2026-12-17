@@ -14,7 +14,7 @@ export const SITE_URL = `https://${SITE_HOST}`;
 /** Where in the game a link out was shown. */
 export type Placement = 'home' | 'reward' | 'barks';
 
-const tagged = (base: string, placement: Placement) =>
+const tagged = (base: string, placement: Placement | `gift_${Placement}`) =>
   `${base}?utm_source=barks&utm_medium=referral&utm_campaign=barks&utm_content=${placement}`;
 
 /** Same labels and destinations in every language. */
@@ -22,3 +22,8 @@ export const profileLink = (placement: Placement) =>
   ({ label: 'Create Kinkverse profile', href: tagged('https://kinkverse.org/', placement) }) as const;
 export const boutiqueLink = (placement: Placement) =>
   ({ label: 'Good Boys Club boutique', href: tagged('https://goodboys.club/', placement) }) as const;
+
+/** The treat for finishing a language: one code for the boutique, the same for everyone. It is no secret. */
+export const GIFT = { code: 'BARKS15', off: '−15%', product: 'QR Padlock + Heavy Chain' } as const;
+export const giftLink = (placement: Placement) =>
+  tagged('https://boutique.goodboys.club/products/bundle-qr-padlock-heavy-chain', `gift_${placement}`);
