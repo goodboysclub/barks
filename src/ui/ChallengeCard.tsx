@@ -12,7 +12,7 @@ interface Props {
   readonly best: number | undefined;
   /** It is what the next tap on the main button starts. */
   readonly picked: boolean;
-  /** Before the 18+ tap the card only picks; after it, a tap starts the challenge. */
+  /** Before the 18+ tap the card only picks, and a second tap unpicks; after it, a tap starts the challenge. */
   readonly direct: boolean;
   onPick(): void;
 }

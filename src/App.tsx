@@ -225,7 +225,8 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
       stage={stage}
       open={duel !== null || isOpen(saved, choice.known, choice.target, stage)}
       barksOpen={challenge !== null || isOpen(saved, choice.known, choice.target, 'barks')}
-      onBarks={() => (adult ? begin('barks') : setPicked('barks'))}
+      // Before the 18+ tap the card is a toggle: a second tap goes back to the level that was waiting.
+      onBarks={() => (adult ? begin('barks') : setPicked(stage === 'barks' ? null : 'barks'))}
       saved={saved}
       adult={adult}
       duel={duel}

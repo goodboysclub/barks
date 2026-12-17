@@ -567,6 +567,11 @@ describe('home', () => {
     fireEvent.click(card());
     expect(card().getAttribute('aria-pressed')).toBe('true');
     expect(document.querySelector('.barks-board')).toBeNull();
+    // A second tap goes back to the level that was waiting, a third picks the challenge again.
+    fireEvent.click(card());
+    expect(card().getAttribute('aria-pressed')).toBe('false');
+    expect((within(screen.getByRole('group', { name: en.path })).getAllByRole('radio')[1] as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(card());
     enter();
     expect(document.querySelector('.barks-board')).toBeTruthy();
     fireEvent.keyDown(window, { key: 'Escape' });

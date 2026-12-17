@@ -799,7 +799,7 @@ h1:focus, h2:focus { outline: none; }
     justify-items: start;
     align-items: center;
     gap: 0 9px;
-    padding: 5px 8px 6px 10px;
+    padding: 6px 8px 7px 10px;
     text-align: left;
   }
   .start .lang-button .flag { grid-area: flag; width: 34px; }
