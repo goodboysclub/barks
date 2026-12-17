@@ -607,6 +607,31 @@ describe('home', () => {
     expect(card().classList.contains('is-picked')).toBe(false);
   });
 
+  it('never starts a padlocked level from the 18+ door: the next one to earn starts in its place', () => {
+    const { store } = start();
+    // A first visit sees the five levels, so it can pick one that is still shut.
+    fireEvent.click(levels()[3]!);
+    expect(named()).toBe(`after dark${en.locked(3)}`);
+    enter();
+    expect(document.querySelector('.meta')!.textContent).toBe(`${en.level(1)}0:00`);
+    expect(asked('en', 'fr').row.round).toBe(1);
+    expect(store.get().best).toEqual({});
+  });
+
+  it('starts the level picked from the 18+ door when it is open', () => {
+    start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'fr:2': done() } } });
+    fireEvent.click(levels()[0]!);
+    enter();
+    expect(document.querySelector('.meta')!.textContent).toBe(`${en.level(1)}0:00`);
+  });
+
+  it('starts the next level to earn, not the padlocked one, for a player who comes back', () => {
+    start({ saved: { played: true, known: 'en', target: 'fr', best: { 'fr:1': done(), 'fr:2': done() } } });
+    fireEvent.click(levels()[4]!);
+    enter();
+    expect(document.querySelector('.meta')!.textContent).toBe(`${en.level(3)}0:00`);
+  });
+
   it('puts the challenge first for a launch that followed a duel link, whatever is picked then', () => {
     start({ challenge: { langs: ['fr'], pairs: 40, name: 'Rex' } });
     expect(order()).toEqual(['challenge', 'course']);

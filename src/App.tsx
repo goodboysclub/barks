@@ -72,6 +72,8 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
   const [adult, setAdult] = useState(session.adult);
   const t = STRINGS[choice.known];
   const stage = picked ?? nextUp(saved, choice.target);
+  /** False while the level picked is still padlocked. A duel link opens the challenge for a newcomer too. */
+  const open = (stage === 'barks' && challenge !== null) || isOpen(saved, choice.known, choice.target, stage);
 
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[choice.known];
@@ -111,13 +113,16 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
     }
   };
 
-  /** The 18+ tap: nothing adult is shown, and nothing makes a sound, before it. */
+  /**
+   * The 18+ tap: nothing adult is shown, and nothing makes a sound, before it.
+   * It starts what is picked. A padlocked level stays shut: the next one to earn starts in its place.
+   */
   const enter = (sound: boolean) => {
     session.adult = true;
     setAdult(true);
     setSound(sound);
     voice.unlock();
-    begin(stage);
+    begin(open ? stage : nextUp(saved, choice.target));
   };
 
   const toggleSound = () => {
@@ -238,7 +243,7 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
       t={t}
       {...choice}
       stage={stage}
-      open={duel !== null || isOpen(saved, choice.known, choice.target, stage)}
+      open={open}
       barksOpen={challenge !== null || isOpen(saved, choice.known, choice.target, 'barks')}
       barksLangs={boardLangs(saved, choice, challenge)}
       // Before the 18+ tap the card is a toggle: a second tap goes back to the level that was waiting.
