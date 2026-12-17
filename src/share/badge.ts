@@ -2,7 +2,7 @@ import { FLAG } from '../brand/flags.ts';
 import { PERFECT } from '../data/praise.ts';
 import { ENDONYM, upper, type Lang } from '../i18n/lang.ts';
 import { STRINGS } from '../i18n/strings.ts';
-import { BARKS } from '../links.ts';
+import { CHALLENGE } from '../links.ts';
 import { flagsOf, outcomeOf, type Result } from './text.ts';
 
 export interface Stamp {
@@ -67,6 +67,23 @@ function strikeOf(result: Result): Strike | null {
   return verdict ? { text: STRINGS[result.known].z.stamp[verdict], good: verdict === 'won', lang: result.known } : null;
 }
 
+/** A level's badge is headed by its language, under the pup's name when there is one. */
+function levelHead(name: string, known: Lang, target: Lang): Stamp[] {
+  const title = upper(ENDONYM[target], target);
+  return name
+    ? [{ text: upper(name, known), y: 78, max: 30 }, { text: title, y: 102, max: 20 }]
+    : [{ text: title, y: 100, max: 40 }];
+}
+
+/** The challenge's badge spells its whole name: it is the one that gets shared. */
+function challengeHead(name: string, known: Lang): Stamp[] {
+  const title = upper(CHALLENGE, 'en');
+  const [first = title, second = ''] = title.split(' ');
+  return name
+    ? [{ text: upper(name, known), y: 76, max: 28 }, { text: title, y: 100, max: 20 }]
+    : [{ text: first, y: 82, max: 36 }, { text: second, y: 102, max: 18 }];
+}
+
 /**
  * A badge reads top to bottom: the pup's name, what was played, the score, the flags of the languages spoken.
  * `spoken`: languages the player barks in.
@@ -74,11 +91,8 @@ function strikeOf(result: Result): Strike | null {
 export function badgeOf(result: Result, name: string, spoken: readonly Lang[]): Badge {
   const strike = strikeOf(result);
   const { spots, top } = flagSpots(flagsOf(result, spoken), strike ? STRIKE.top - 6 : ROOM.bottom, strike !== null);
-  const title = result.kind === 'barks' ? BARKS : upper(ENDONYM[result.target], result.target);
   const score = result.kind === 'barks' ? String(result.pairs) : `${result.score}/7`;
-  const head: Stamp[] = name
-    ? [{ text: upper(name, result.known), y: 78, max: 30 }, { text: title, y: 102, max: 20 }]
-    : [{ text: title, y: 100, max: 40 }];
+  const head = result.kind === 'barks' ? challengeHead(name, result.known) : levelHead(name, result.known, result.target);
   // The score takes what is left between the heading and the flags.
   const baseline = top - (strike ? 9 : 12);
   const size = Math.floor((baseline - 110) / 0.72);

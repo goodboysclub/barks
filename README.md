@@ -18,8 +18,8 @@ Node 22.18 or later.
 
 - **Twelve languages**: English, French, German, Italian, Spanish, Portuguese (Brazil), Dutch, Polish, Greek, Russian, Mandarin, Japanese. The interface follows the language the player speaks.
 - **Five levels per language**: first words, at heel, ask nicely, after dark, fetch. Seven questions each, timed. Finishing a level opens the next.
-- **Barks**, the sixth level: match pairs against a leash that runs out, slow at first, then faster. It mixes every language whose first level is done. It opens after the first level.
-- **One card to post**: the barks badge. It carries the pup name, the pairs, and a flag for every language spoken. A level has no card of its own.
+- **The barks challenge**: match pairs against a leash that runs out, slow at first, then faster. It mixes every language whose first level is done. It is no level: it has its own card on the home screen, padlocked with the reason until a first level is finished, and a button at the end of every level.
+- **One score to share**: the barks challenge, under that name. Its badge carries the pup name, the pairs, and a flag for every language spoken. A level has nothing to share.
 
 ## Where things are
 

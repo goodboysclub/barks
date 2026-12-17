@@ -46,7 +46,7 @@ export function SharePanel({ t, result, name, spoken, onClose }: Props) {
   useEffect(() => {
     let current = true;
     drawCard(result, name, spoken).then(
-      (blob) => current && setFile(new File([blob], `gbc-barks-${result.pairs}.png`, { type: 'image/png' })),
+      (blob) => current && setFile(new File([blob], `gbc-barks-challenge-${result.pairs}.png`, { type: 'image/png' })),
       () => current && setFailed(true),
     );
     return () => {

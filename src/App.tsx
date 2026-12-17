@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Sfx } from './audio/sfx.ts';
 import type { Voice } from './audio/voice.ts';
-import { STAGES, type Stage } from './data/vocab.ts';
+import { DECKS, STAGES, type DeckId, type Stage } from './data/vocab.ts';
 import { createRound, scoreOf, type RoundState } from './game/round.ts';
 import type { Rng } from './game/rng.ts';
 import { isOpen, nextUp, spoken, barkLangs, type Saved, type Store } from './game/storage.ts';
@@ -37,7 +37,7 @@ type View =
   | { readonly name: 'play'; readonly id: number; readonly round: RoundState }
   | { readonly name: 'barks'; readonly id: number; readonly game: BarksState }
   | { readonly name: 'reward'; readonly result: Result; readonly improved: boolean; readonly opened: readonly Stage[] }
-  | { readonly name: 'levelup'; readonly stage: Stage; readonly opened: readonly Stage[] };
+  | { readonly name: 'levelup'; readonly stage: DeckId; readonly opened: readonly Stage[] };
 
 function firstChoice(saved: Saved, languages: readonly string[]): Choice {
   const known = saved.known ?? detectKnown(languages);
@@ -167,13 +167,13 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
   if (view.name === 'reward') {
     const { result } = view;
     const played: Stage = result.kind === 'barks' ? 'barks' : result.deck;
-    // After barks: back to the level still to earn in this language.
+    // After the challenge: back to the level still to earn in this language. After a level: the one that follows.
     const waiting = nextUp(saved, choice.target);
-    const after = played === 'barks' ? (waiting === 'barks' ? undefined : waiting) : STAGES[STAGES.indexOf(played) + 1];
+    const after: DeckId | undefined = result.kind === 'barks' ? (waiting === 'barks' ? undefined : waiting) : DECKS[DECKS.indexOf(result.deck) + 1];
     const another = nextToLearn(saved, choice.known, choice.target);
     // Once a language has nothing left to earn comes the first level of the next one.
     const next = after ? { stage: after, target: choice.target, another: false }
-      : another ? { stage: 1 as Stage, target: another, another: true } : null;
+      : another ? { stage: 1 as DeckId, target: another, another: true } : null;
     return (
       <Reward
         t={t}
@@ -194,10 +194,8 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
           setPicked(next.stage);
           setView({ name: 'levelup', stage: next.stage, opened: view.opened });
         }}
-        onBarks={() => {
-          setPicked('barks');
-          setView({ name: 'levelup', stage: 'barks', opened: view.opened });
-        }}
+        barksFresh={view.opened.includes('barks')}
+        onBarks={() => begin('barks')}
       />
     );
   }
@@ -226,6 +224,9 @@ export function App({ store, sfx, voice, session, languages, challenge, rng = Ma
       {...choice}
       stage={stage}
       open={duel !== null || isOpen(saved, choice.known, choice.target, stage)}
+      barksOpen={challenge !== null || isOpen(saved, choice.known, choice.target, 'barks')}
+      // Before the 18+ tap the card is a toggle: a second tap goes back to the level that was waiting.
+      onBarks={() => (adult ? begin('barks') : setPicked(stage === 'barks' ? null : 'barks'))}
       saved={saved}
       adult={adult}
       duel={duel}

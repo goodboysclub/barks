@@ -6,7 +6,7 @@ import { flagMarkup } from '../src/brand/flags.ts';
 import { COLORS as C, TAG_TALL, plate, punched, ring } from '../src/brand/tag.ts';
 import { LANGS } from '../src/i18n/lang.ts';
 import { STRINGS } from '../src/i18n/strings.ts';
-import { BARKS, GAME_STAMP, SITE_HOST } from '../src/links.ts';
+import { CHALLENGE, GAME_STAMP, SITE_HOST } from '../src/links.ts';
 import { ROOM, flagSpots } from '../src/share/badge.ts';
 import { logo, text } from './svg.mjs';
 
@@ -64,6 +64,8 @@ function preview({ stamps, bright, lines }) {
     ${text(GAME_STAMP, { size: 50, x: 60 + (42 * 247) / 37 + 18, y: 607, fill: INK })}`);
 }
 
+const challenge = CHALLENGE.toUpperCase().split(' ');
+
 const jobs = [
   png(preview({
     stamps: [{ value: GAME_STAMP, size: 46, y: 140 }],
@@ -73,7 +75,7 @@ const jobs = [
     ],
   }), 'og/home.png'),
   png(preview({
-    stamps: [{ value: BARKS, size: 64, y: 150 }], bright: true,
+    stamps: challenge.map((value, i) => (i === 0 ? { value, size: 60, y: 128 } : { value, size: 31, y: 160 })), bright: true,
     lines: [
       { value: 'someone is off the leash.', size: 64, y: 290, fill: C.ink },
       { value: `${STRINGS.en.share.zDare}.`, size: 128, y: 410, fill: C.accent },

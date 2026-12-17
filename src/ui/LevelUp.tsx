@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { Stage } from '../data/vocab.ts';
+import type { DeckId, Stage } from '../data/vocab.ts';
 import type { Saved } from '../game/storage.ts';
 import { ENDONYM, HTML_LANG, type Lang } from '../i18n/lang.ts';
 import { levelOf, type Strings } from '../i18n/strings.ts';
@@ -14,7 +14,7 @@ interface Props {
   readonly known: Lang;
   readonly target: Lang;
   /** The level about to start. */
-  readonly stage: Stage;
+  readonly stage: DeckId;
   /** Levels the last round opened. */
   readonly opened: readonly Stage[];
   readonly sound: boolean;
@@ -27,7 +27,7 @@ interface Props {
 export function LevelUp({ t, saved, known, target, stage, opened, sound, onSound, onExit, onStart }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const fresh = opened.includes(stage);
-  const bonus = opened.includes('barks') && stage !== 'barks';
+  const bonus = opened.includes('barks');
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -47,7 +47,7 @@ export function LevelUp({ t, saved, known, target, stage, opened, sound, onSound
       <header className="top-bar">
         <button type="button" className="icon-button" aria-label={t.exit} onClick={onExit}><CloseIcon /></button>
         <p className="levelup-lang">
-          {stage !== 'barks' && <><Flag lang={target} /><span lang={HTML_LANG[target]}>{ENDONYM[target]}</span></>}
+          <Flag lang={target} /><span lang={HTML_LANG[target]}>{ENDONYM[target]}</span>
         </p>
         <SoundToggle on={sound} label={t.sound} onToggle={onSound} />
       </header>
@@ -63,8 +63,8 @@ export function LevelUp({ t, saved, known, target, stage, opened, sound, onSound
       <div className="action-bar">
         <button type="button" className="primary" onClick={() => onStart(stage)}>{t.start(stage)}</button>
         {bonus && (
-          <button type="button" className="secondary" onClick={() => onStart('barks')}>
-            {t.level('barks')} · {t.unlocked}
+          <button type="button" className="secondary is-challenge" onClick={() => onStart('barks')}>
+            {t.stage('barks')} · {t.unlocked}
           </button>
         )}
       </div>

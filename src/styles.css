@@ -215,6 +215,8 @@ h1:focus, h2:focus { outline: none; }
 }
 .primary { background: var(--action); color: var(--ink); box-shadow: 0 3px 0 var(--action-edge); }
 .secondary { min-height: 48px; background: var(--key); border-color: var(--edge); box-shadow: 0 3px 0 var(--edge); color: var(--ink); font-size: 1rem; }
+/* The way into the barks challenge wears the same lavender edge wherever it is offered. */
+.secondary.is-challenge { border-color: var(--accent); box-shadow: 0 3px 0 var(--accent); }
 .primary:active:not(:disabled), .secondary:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
 .primary:disabled { background: var(--recess); border-color: var(--edge-soft); color: var(--dim); box-shadow: 0 3px 0 var(--edge-soft); cursor: default; }
 
@@ -285,25 +287,29 @@ h1:focus, h2:focus { outline: none; }
 
 /* ---------- start ---------- */
 
-.start-body { position: relative; display: flex; flex-direction: column; align-items: stretch; flex: 1; }
+/* The blocks share whatever height the phone has to spare: the screen breathes on a tall one and still fits a small one. */
+.start-body { position: relative; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; flex: 1; padding: 2px 0 6px; }
 .start-top { position: absolute; top: 0; right: -8px; }
+.hero { display: flex; flex-direction: column; align-items: center; }
 /* The Good Boys Club label sits right on the tag: together they spell the name. */
-.lockup { display: flex; flex-direction: column; align-items: center; margin-top: auto; }
-.lockup .brand-label img { height: 22px; }
-.tag-start { width: min(46vw, 22dvh, 220px); min-width: 128px; }
-/* Someone who comes back gets to the leash sooner: a smaller tag. */
-.start.is-back .tag-start { width: min(36vw, 15dvh, 170px); min-width: 104px; }
+.lockup { display: flex; flex-direction: column; align-items: center; }
+.lockup .brand-label img { height: 20px; }
+.tag-start { width: min(42vw, 19dvh, 200px); min-width: 112px; }
+/* Someone who comes back, or follows a duel link, gets to the point sooner: a smaller tag. */
+.start.is-compact .tag-start { width: min(28vw, 11dvh, 132px); min-width: 88px; }
 .tagline {
-  margin-top: 8px;
-  font: 700 clamp(1.75rem, 8.4vw, 2.375rem)/1.02 var(--stamp);
+  margin-top: 6px;
+  font: 700 clamp(1.625rem, 7.6vw, 2.25rem)/1.02 var(--stamp);
   text-align: center;
   text-wrap: balance;
 }
-.joke, .duel { margin: 8px auto 0; max-width: 34ch; text-align: center; text-wrap: balance; color: var(--dim); }
+.start.is-compact .tagline { margin-top: 4px; font-size: clamp(1.375rem, 6vw, 1.75rem); }
+.joke, .duel { margin: 6px auto 0; max-width: 34ch; text-align: center; text-wrap: balance; color: var(--dim); }
 .duel {
+  align-self: stretch;
   max-width: none;
-  margin-top: 12px;
-  padding: 10px 14px;
+  margin-top: 10px;
+  padding: 9px 14px;
   background: var(--recess);
   border: 1px solid var(--accent);
   border-radius: 4px;
@@ -311,14 +317,14 @@ h1:focus, h2:focus { outline: none; }
   font-weight: 600;
 }
 
-.langs { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 4px; margin-top: 16px; }
+.langs { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 4px; }
 .lang-button {
   display: grid;
   justify-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   margin-bottom: 3px;
-  padding: 8px 6px 9px;
+  padding: 7px 6px 8px;
   background: var(--key);
   border: 1px solid var(--edge);
   border-radius: 4px;
@@ -326,20 +332,30 @@ h1:focus, h2:focus { outline: none; }
   transition: transform 110ms ease-out, box-shadow 110ms ease-out;
 }
 .lang-button:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
-.lang-button .flag { width: 54px; }
+.lang-button .flag { width: 44px; }
 .lang-button strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; line-height: 1.2; }
 .lang-label { color: var(--dim); font-size: 0.8125rem; line-height: 1.2; }
+/* Then the two languages take one slim row. */
+.start.is-compact .lang-button {
+  grid-template: 'flag label' auto 'flag name' auto / auto minmax(0, 1fr);
+  justify-items: start;
+  align-items: center;
+  gap: 0 9px;
+  padding: 6px 8px 7px 10px;
+  text-align: left;
+}
+.start.is-compact .lang-button .flag { grid-area: flag; width: 34px; }
+.start.is-compact .lang-label { grid-area: label; font-size: 0.75rem; }
+.start.is-compact .lang-button strong { grid-area: name; }
 
-.mine { margin-top: 16px; }
-.mine-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
-.mine h2, .mine-head .quiet { color: var(--dim); font: 400 0.8125rem/1.2 var(--body); }
-.mine-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+/* The other languages in progress, one tap away. */
+.mine { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .mine-lang {
   display: flex;
   align-items: center;
   gap: 7px;
   min-width: 44px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 10px;
   background: var(--recess);
   border: 1px solid var(--edge-soft);
@@ -349,15 +365,14 @@ h1:focus, h2:focus { outline: none; }
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
+.mine-lang .flag { width: 26px; }
 .mine-lang[aria-pressed='true'] { background: var(--held); border-color: var(--accent); color: var(--ink); }
 .mine-add { justify-content: center; border-style: dashed; border-color: var(--edge); color: var(--accent); }
 .mine-add svg { width: 20px; height: 20px; }
-.mine-reset { margin-left: auto; padding-inline: 0; text-align: right; }
 
-/* The leash: six tags hanging from one strap. */
-.path { margin-top: 16px; text-align: center; }
-.path:disabled { margin-top: 20px; }
-.path-row { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+/* The leash: the five levels hanging from one strap. */
+.path { text-align: center; }
+.path-row { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
 .path-row::before {
   content: '';
   position: absolute;
@@ -370,7 +385,8 @@ h1:focus, h2:focus { outline: none; }
 .path:disabled .stop { cursor: default; }
 .stop:has(input:checked) { background: rgb(21 10 30 / 0.72); border-color: var(--accent); }
 .stop:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
-.mini-tag { position: relative; display: block; width: 100%; height: auto; max-height: 84px; }
+.mini-tag { position: relative; display: block; width: 100%; height: auto; max-height: 64px; }
+.path:disabled .mini-tag { max-height: 84px; }
 .stop.is-next .mini-tag { animation: beckon 1.6s ease-in-out infinite; transform-origin: 50% 12%; }
 @keyframes beckon { 50% { transform: rotate(-7deg); } 75% { transform: rotate(5deg); } }
 .padlock { position: absolute; left: calc(50% - min(13%, 9px)); bottom: 14%; width: 26%; max-width: 18px; height: auto; }
@@ -382,12 +398,47 @@ h1:focus, h2:focus { outline: none; }
 }
 /* Where the leash is only shown, the screen already names the level. */
 .path:disabled .path-name { display: none; }
-.path-name { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 0 10px; margin-top: 8px; }
-.path-name strong { font: 700 1.375rem/1.2 var(--stamp); }
+.path-name { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 0 10px; min-height: 1.5rem; margin-top: 6px; }
+.path-name strong { font: 700 1.25rem/1.2 var(--stamp); }
 .path-name span { color: var(--dim); font-size: 0.875rem; }
 
+/* The barks challenge: its own card, the same on every visit. */
+.challenge {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  margin-bottom: 3px;
+  padding: 7px 10px 7px 12px;
+  background: var(--key);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 3px 0 var(--accent);
+  color: var(--ink);
+  text-align: left;
+  transition: transform 110ms ease-out, box-shadow 110ms ease-out, background-color 150ms;
+}
+.challenge:active:not([aria-disabled='true']) { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+.challenge.is-picked { background: var(--held); }
+.challenge-tag { position: relative; display: block; }
+.challenge-tag svg { display: block; width: 100%; height: auto; }
+.challenge-tag .padlock { left: calc(50% - 8px); bottom: 12%; width: 16px; max-width: none; }
+.challenge-text { display: grid; gap: 2px; min-width: 0; }
+.challenge-text strong { font: 700 1.5rem/1 var(--stamp); letter-spacing: 0.01em; text-transform: uppercase; }
+.challenge-text span { color: var(--dim); font-size: 0.875rem; line-height: 1.25; text-wrap: balance; }
+.challenge > svg { color: var(--accent); }
+/* Padlocked: flat, and the line under the name says what opens it. */
+.challenge[aria-disabled='true'] { background: var(--recess); border: 1px dashed var(--edge); box-shadow: none; cursor: default; }
+.challenge[aria-disabled='true'] strong { color: var(--dim); }
+.challenge[aria-disabled='true'] .challenge-text span { color: var(--accent); }
+
+.foot { display: grid; justify-items: center; }
+.kept { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; color: var(--dim); font-size: 0.8125rem; }
+.kept .text-button { min-height: 36px; padding: 4px 6px; font-size: 0.8125rem; }
 .wiped:empty { display: none; }
-.wiped { margin-top: 8px; text-align: center; }
+.wiped { text-align: center; }
 
 .notice { color: var(--dim); font-size: 0.875rem; text-align: center; }
 
@@ -670,20 +721,47 @@ h1:focus, h2:focus { outline: none; }
 
 .outside { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 20px; margin-top: 4px; }
 .outside a { display: flex; align-items: center; min-height: 44px; color: var(--dim); font-size: 0.875rem; text-underline-offset: 4px; }
-.start .outside { margin-top: auto; padding-top: 8px; }
+.start .outside a { min-height: 36px; }
 /* Both links stay on one line on a narrow phone. */
 @media (max-width: 380px) {
   .outside { gap: 0 14px; }
   .outside a { font-size: 0.8125rem; }
+  /* Room for the longest language names in the slim row. */
+  .start.is-compact .lang-button { gap: 0 7px; padding-inline: 8px 6px; }
+  .start.is-compact .lang-button .flag { width: 26px; }
+  .start.is-compact .lang-button strong { font-size: 0.9375rem; }
+  .path-name strong { font-size: 1.125rem; }
+  .path-name span { font-size: 0.8125rem; }
+  .challenge { gap: 10px; padding-inline: 10px 6px; }
+  .challenge-text strong { font-size: 1.375rem; }
 }
 @media (max-width: 340px) {
   .outside { gap: 0 10px; }
   .outside a { font-size: 0.75rem; }
+  /* The narrowest phones: everything in the slim row gives a little, so the flag stays. */
+  .start.is-compact .langs { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); gap: 2px; }
+  .start.is-compact .swap { width: 36px; }
+  .start.is-compact .lang-button { gap: 0 6px; padding-inline: 7px 5px; }
+  .start.is-compact .lang-button .flag { width: 24px; }
+  .start.is-compact .lang-button strong { font-size: 0.875rem; }
 }
 
 @media (min-width: 620px) and (min-height: 800px) {
   .view { min-height: min(100dvh, 860px); margin-block: max(0px, (100dvh - 860px) / 2); }
   .sheet { margin: auto; border-bottom: 1px solid var(--edge); border-radius: 8px; }
+}
+
+@media (max-height: 700px) {
+  /* A short phone: the blocks close up, and the compact screen drops the motto before anything slips under the buttons. */
+  .start-body { gap: 8px; }
+  .start.is-compact .tagline { display: none; }
+  .start .action-bar .primary { min-height: 52px; }
+  .start .action-bar .secondary { min-height: 44px; }
+  .mine { margin-top: 8px; }
+  .mine-lang { min-height: 36px; }
+  .mini-tag { max-height: 56px; }
+  .path-name { margin-top: 4px; }
+  .challenge { grid-template-columns: 38px minmax(0, 1fr) auto; min-height: 58px; padding-block: 6px; }
 }
 
 @media (max-height: 620px) {
@@ -709,8 +787,38 @@ h1:focus, h2:focus { outline: none; }
   .barks-column { grid-auto-rows: minmax(50px, 1fr); gap: 6px; }
   .barks-card { font-size: 0.875rem; }
   .lang-card { min-height: 68px; }
-  .tag-start { width: min(40vw, 18dvh); min-width: 100px; }
-  .langs, .mine, .path { margin-top: 10px; }
+  .start-body { gap: 6px; }
+  .tag-start { width: min(34vw, 14dvh); min-width: 76px; }
+  /* The smallest phones: the label and its tag share one line, and still spell the name. */
+  .start.is-compact .lockup { flex-direction: row; gap: 10px; }
+  .start.is-compact .tag-start { width: 64px; min-width: 0; }
+  .joke, .duel { margin-top: 4px; font-size: 0.9375rem; line-height: 1.3; }
+  /* Too short for tall language buttons: a first visit gets the slim row too. */
+  .start .lang-button {
+    grid-template: 'flag label' auto 'flag name' auto / auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 0 9px;
+    padding: 6px 8px 7px 10px;
+    text-align: left;
+  }
+  .start .lang-button .flag { grid-area: flag; width: 34px; }
+  .start .lang-label { grid-area: label; font-size: 0.75rem; }
+  .start .lang-button strong { grid-area: name; }
+  @media (max-width: 380px) {
+    .start .lang-button { gap: 0 7px; padding-inline: 8px 6px; }
+    .start .lang-button .flag { width: 26px; }
+    .start .lang-button strong { font-size: 0.9375rem; }
+  }
+  @media (max-width: 340px) {
+    .start .langs { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); gap: 2px; }
+    .start .swap { width: 36px; }
+    .start .lang-button { gap: 0 6px; padding-inline: 7px 5px; }
+    .start .lang-button .flag { width: 24px; }
+    .start .lang-button strong { font-size: 0.875rem; }
+  }
+  .mini-tag { max-height: 52px; }
+  .challenge { grid-template-columns: 36px minmax(0, 1fr) auto; min-height: 54px; padding-block: 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

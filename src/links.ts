@@ -4,8 +4,8 @@ export const GAME_STAMP = 'ACADEMY';
 export const GAME_SHORT = 'GBC Academy';
 /** What gets shared, the picture and the post, carries the club's name alone. */
 export const SHARE_NAME = 'Good Boys Club';
-/** The last level, and the one score there is to show off. Same word in every language. */
-export const BARKS = 'BARKS';
+/** The one score there is to show off, and the name it is shared under. Same words in every language. */
+export const CHALLENGE = 'barks challenge';
 
 /** Public address. Share text and duel links always point here. */
 export const SITE_HOST = 'barks.goodboys.club';

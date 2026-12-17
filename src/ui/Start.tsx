@@ -7,6 +7,7 @@ import type { Strings } from '../i18n/strings.ts';
 import { GAME_NAME, GAME_STAMP } from '../links.ts';
 import type { Challenge } from '../share/challenge.ts';
 import { BrandLabel } from './Brand.tsx';
+import { ChallengeCard } from './ChallengeCard.tsx';
 import { Flag } from './Flags.tsx';
 import { PlusIcon, SwapIcon } from './Icons.tsx';
 import { LangPicker } from './LangPicker.tsx';
@@ -22,6 +23,8 @@ interface Props {
   readonly stage: Stage;
   /** False while the level picked is still padlocked. */
   readonly open: boolean;
+  /** The barks challenge can be played: a first level is finished, or a duel link was followed. */
+  readonly barksOpen: boolean;
   readonly saved: Saved;
   /** Confirmed for this launch. Until then nothing adult is shown and nothing makes a sound. */
   readonly adult: boolean;
@@ -31,6 +34,8 @@ interface Props {
   onTarget(lang: Lang): void;
   onSwap(): void;
   onStage(stage: Stage): void;
+  /** A tap on the challenge card: it starts it, or picks it while the 18+ tap is still to come. */
+  onBarks(): void;
   onSound(): void;
   onReset(): void;
   onPoke(): void;
@@ -56,78 +61,91 @@ export function Start(props: Props) {
   const [first, second] = saved.sound ? [withSound, muted] : [muted, withSound];
 
   return (
-    <main className={`view start ${saved.played ? 'is-back' : ''}`}>
+    <main className={`view start ${saved.played || duel ? 'is-compact' : ''}`}>
       <div className="start-body">
-        <div className="lockup">
-          <BrandLabel placement="home" />
-          <h1 ref={heading} tabIndex={-1}>
-            <PokeableTag
-              className="tag-start"
-              label={GAME_NAME}
-              geometry={TAG_WIDE}
-              stamps={[{ text: GAME_STAMP, y: 122, max: 60 }]}
-              tilt={-5}
-              onPoke={props.onPoke}
-            />
-          </h1>
-        </div>
         <div className="start-top">
           {adult && <SoundToggle on={saved.sound} label={t.sound} onToggle={props.onSound} />}
         </div>
-        <p className="tagline">{t.tagline}</p>
-        {duel ? (
-          <p className="duel">{t.z.challenge(duel.pairs)}</p>
-        ) : (
-          !saved.played && <p className="joke">{t.joke(target)}</p>
-        )}
 
-        <div className="langs">
-          <LangButton label={t.iSpeak} lang={known} onClick={() => setPicking('known')} />
-          <button type="button" className="icon-button swap" aria-label={t.swap} onClick={props.onSwap}><SwapIcon /></button>
-          <LangButton label={t.teachMe} lang={target} onClick={() => setPicking('target')} />
+        <div className="hero">
+          <div className="lockup">
+            <BrandLabel placement="home" />
+            <h1 ref={heading} tabIndex={-1}>
+              <PokeableTag
+                className="tag-start"
+                label={GAME_NAME}
+                geometry={TAG_WIDE}
+                stamps={[{ text: GAME_STAMP, y: 122, max: 60 }]}
+                tilt={-5}
+                onPoke={props.onPoke}
+              />
+            </h1>
+          </div>
+          <p className="tagline">{t.tagline}</p>
+          {duel ? (
+            <p className="duel">{t.z.challenge(duel.pairs)}</p>
+          ) : (
+            !saved.played && <p className="joke">{t.joke(target)}</p>
+          )}
         </div>
 
-        {saved.played && (
-          <>
-            {/* What is saved, and the way to wipe it, sit with the languages they belong to. */}
-            <section className="mine" aria-labelledby="mine-title">
-              <div className="mine-head">
-                <h2 id="mine-title">{t.yourLangs}</h2>
-                <p className="quiet">{wipe === 'done' ? '' : t.saved}</p>
-              </div>
-              <div className="mine-row">
-                {mine.filter((lang) => lang !== known).map((lang) => (
-                  <button key={lang} type="button" className="mine-lang" aria-pressed={lang === target} onClick={() => props.onTarget(lang)}>
-                    <Flag lang={lang} />
-                    <span className="sr-only" lang={HTML_LANG[lang]}>{ENDONYM[lang]}, </span>
-                    <span aria-hidden="true">{cleared(saved, lang)}/{DECKS.length}</span>
-                    <span className="sr-only">{t.progressOf(cleared(saved, lang), DECKS.length)}</span>
-                  </button>
-                ))}
-                <button type="button" className="mine-lang mine-add" aria-label={t.addLang} onClick={() => setPicking('target')}><PlusIcon /></button>
-                <button
-                  type="button"
-                  className="text-button mine-reset"
-                  onClick={() => {
-                    if (wipe === 'sure') props.onReset();
-                    setWipe(wipe === 'sure' ? 'done' : 'sure');
-                  }}
-                >
-                  {wipe === 'sure' ? t.resetSure : t.reset}
+        <div className="speak">
+          <div className="langs">
+            <LangButton label={t.iSpeak} lang={known} onClick={() => setPicking('known')} />
+            <button type="button" className="icon-button swap" aria-label={t.swap} onClick={props.onSwap}><SwapIcon /></button>
+            <LangButton label={t.teachMe} lang={target} onClick={() => setPicking('target')} />
+          </div>
+          {saved.played && (
+            <div className="mine" role="group" aria-label={t.yourLangs}>
+              {mine.filter((lang) => lang !== known).map((lang) => (
+                <button key={lang} type="button" className="mine-lang" aria-pressed={lang === target} onClick={() => props.onTarget(lang)}>
+                  <Flag lang={lang} />
+                  <span className="sr-only" lang={HTML_LANG[lang]}>{ENDONYM[lang]}, </span>
+                  <span aria-hidden="true">{cleared(saved, lang)}/{DECKS.length}</span>
+                  <span className="sr-only">{t.progressOf(cleared(saved, lang), DECKS.length)}</span>
                 </button>
-              </div>
-            </section>
+              ))}
+              <button type="button" className="mine-lang mine-add" aria-label={t.addLang} onClick={() => setPicking('target')}><PlusIcon /></button>
+            </div>
+          )}
+        </div>
 
-            <Path t={t} saved={saved} known={known} target={target} selected={stage} onSelect={props.onStage} />
-          </>
-        )}
-        <p role="status" className="quiet wiped">{wipe === 'done' && !saved.played ? t.resetDone : ''}</p>
+        {saved.played && <Path t={t} saved={saved} known={known} target={target} selected={stage} onSelect={props.onStage} />}
 
-        <Outside placement="home" />
+        <ChallengeCard
+          t={t}
+          open={props.barksOpen}
+          best={saved.barks?.pairs}
+          picked={stage === 'barks' && props.barksOpen}
+          direct={adult}
+          onPick={props.onBarks}
+        />
+
+        <div className="foot">
+          <Outside placement="home" />
+          {/* What is kept, and the way to wipe it: once in, so the way in stays short. */}
+          {saved.played && adult && (
+            <p className="kept">
+              {wipe !== 'done' && <span>{t.saved}</span>}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  if (wipe === 'sure') props.onReset();
+                  setWipe(wipe === 'sure' ? 'done' : 'sure');
+                }}
+              >
+                {wipe === 'sure' ? t.resetSure : t.reset}
+              </button>
+            </p>
+          )}
+          <p role="status" className="quiet wiped">{wipe === 'done' && !saved.played ? t.resetDone : ''}</p>
+        </div>
       </div>
 
       <div className="action-bar">
-        <p className="notice">{t.notice}</p>
+        {/* Once confirmed for this launch, the notice has done its job. */}
+        {!adult && <p className="notice">{t.notice}</p>}
         {adult ? (
           <button type="button" className="primary" disabled={!props.open} onClick={props.onPlay}>
             {props.open ? t.start(stage) : t.locked(gateOf(stage) ?? 1)}

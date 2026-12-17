@@ -79,7 +79,7 @@ export interface Dict {
   readonly start: string;
   readonly unlocked: string;
   /** What the handler announces when a level opens. */
-  readonly intros: Record<Exclude<StageKey, '1'>, string>;
+  readonly intros: Record<Exclude<StageKey, '1' | 'barks'>, string>;
   readonly nowIn: string;
   readonly again: string;
   readonly z: {
@@ -135,7 +135,7 @@ export interface Strings {
   saved: string;
   yourLangs: string;
   stage(stage: Stage): string;
-  /** "level 2 · at heel" */
+  /** "level 2 · at heel". The challenge has no number: "barks challenge". */
   level(stage: Stage): string;
   /** `score` is already written out: "6/7 · 0:48". */
   best(score: string): string;
@@ -231,7 +231,7 @@ type Values = Record<string, string | number>;
 const fill = (template: string, values: Values) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 
-/** 1 for the first level, 6 for barks. */
+/** 1 for the first level, 5 for the last. The challenge comes after them and wears no number. */
 export const levelOf = (stage: Stage) => STAGES.indexOf(stage) + 1;
 
 export function build(d: Dict): Strings {
@@ -244,7 +244,7 @@ export function build(d: Dict): Strings {
     gloss: d.gloss,
     joke: (target) => (target === 'ru' ? say(d.jokeRu) : say(d.joke, { city: d.city[target] })),
     stage: (stage) => d.stages[stage],
-    level: (stage) => say(d.level, { n: levelOf(stage), name: d.stages[stage] }),
+    level: (stage) => (stage === 'barks' ? d.stages.barks : say(d.level, { n: levelOf(stage), name: d.stages[stage] })),
     best: (score) => say(d.best, { score }),
     bestPairs: (n) => say(d.bestPairs, { pairs: d.pairs(n) }),
     locked: (first) => say(d.locked, { n: levelOf(first) }),
@@ -258,8 +258,8 @@ export function build(d: Dict): Strings {
     thatIs: (lang) => say(d.isLang[lang]),
     reward: (deck, target) => say(d.rewards[deck], { in: d.inLang[target] }),
     scoreIn: (score, time) => say(d.scoreIn, { score, time }),
-    start: (stage) => say(d.start, { n: levelOf(stage) }),
-    intro: (stage) => (stage === 1 ? '' : say(d.intros[stage])),
+    start: (stage) => (stage === 'barks' ? d.stages.barks : say(d.start, { n: levelOf(stage) })),
+    intro: (stage) => (stage === 1 || stage === 'barks' ? '' : say(d.intros[stage])),
     nowIn: (lang) => say(d.nowIn, { in: d.inLang[lang] }),
     pairs: (n) => d.pairs(n),
     z: {

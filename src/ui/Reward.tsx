@@ -31,7 +31,9 @@ interface Props {
   onExit(): void;
   onAgain(): void;
   onNext(): void;
-  /** Straight to barks, the score there is to show off. */
+  /** This level has just taken the padlock off the barks challenge. */
+  readonly barksFresh: boolean;
+  /** Straight into the barks challenge, the one score there is to share. */
   onBarks(): void;
 }
 
@@ -63,12 +65,14 @@ export function Reward(props: Props) {
   const line = result.kind === 'barks' ? t.z.end(result.pairs) : t.reward(result.deck, result.target);
   const told = result.kind === 'barks' && verdict ? t.z.verdict(verdict, result.pairs, result.rival!) : null;
 
-  const again = { label: t.again, run: props.onAgain };
-  const onward = next && { label: next.another ? t.nowIn(next.target) : t.nextLevel, run: props.onNext };
-  // Barks is the one result with a card to post. A level leads on to the next, with barks one tap away.
+  const again = { label: t.again, run: props.onAgain, look: '' };
+  const onward = next && { label: next.another ? t.nowIn(next.target) : t.nextLevel, run: props.onNext, look: '' };
+  const barks = { label: props.barksFresh ? `${t.stage('barks')} · ${t.unlocked}` : t.stage('barks'), run: props.onBarks, look: 'is-challenge' };
+  // The challenge is the one result with a card to share. A level leads on to the next, with the challenge one tap away;
+  // once a language has no level left, the challenge comes first.
   const order = result.kind === 'barks'
-    ? [{ label: t.showOff, run: () => setSharing(true) }, again, onward]
-    : [onward, next?.stage === 'barks' ? null : { label: t.stage('barks'), run: props.onBarks }, again];
+    ? [{ label: t.showOff, run: () => setSharing(true), look: '' }, again, onward]
+    : next && !next.another ? [onward, barks, again] : [barks, onward, again];
   const [first, second, third] = order.filter((action) => action !== null);
 
   return (
@@ -107,7 +111,7 @@ export function Reward(props: Props) {
 
       <div className="choices">
         {first && <button type="button" className="primary" onClick={first.run}>{first.label}</button>}
-        {second && <button type="button" className="secondary" onClick={second.run}>{second.label}</button>}
+        {second && <button type="button" className={`secondary ${second.look}`} onClick={second.run}>{second.label}</button>}
         {third && <button type="button" className="text-button" onClick={third.run}>{third.label}</button>}
       </div>
 
