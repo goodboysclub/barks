@@ -18,7 +18,7 @@ export interface Voice {
 
 export const SLOW_RATE = 0.7;
 /** Where heard clips are kept on the device. Change the number when a clip is replaced, so everyone gets the new one. */
-export const VOICE_CACHE = 'voice-1';
+export const VOICE_CACHE = 'voice-2';
 export const clipUrl = (lang: Lang, id: ClipId) => `/voice/${lang}/${id}.mp3`;
 
 export function clipIds(lang: Lang): ClipId[] {
@@ -37,12 +37,21 @@ export function createVoice(): Voice {
 
   const element = () => (player ??= new Audio());
 
+  // Clips kept under an earlier number were replaced since: the room they take is given back.
+  if ('caches' in globalThis) {
+    void caches
+      .keys()
+      .then((names) => Promise.all(names.filter((name) => name.startsWith('voice-') && name !== VOICE_CACHE).map((name) => caches.delete(name))))
+      .catch(() => undefined);
+  }
+
   // A clip already heard comes from the device, so the voice works offline from the first visit on.
   const fetched = async (url: string): Promise<Blob> => {
     const kept = 'caches' in globalThis ? await caches.open(VOICE_CACHE).catch(() => null) : null;
     const copy = await kept?.match(url);
     if (copy) return copy.blob();
-    const response = await fetch(url);
+    // Asked from the site, not from the browser's short-lived copy: this one is kept for good, so it has to be the current clip.
+    const response = await fetch(url, { cache: 'no-cache' });
     if (!response.ok) throw new Error('No clip');
     void kept?.put(url, response.clone()).catch(() => undefined);
     return response.blob();

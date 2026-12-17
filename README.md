@@ -59,7 +59,7 @@ The clips are plain MP3 files in `public/voice/<language>/<line>.mp3`, made once
 It only speaks again the lines whose text, reference or settings changed.
 
 - **Change a line**: edit the vocabulary, run `node scripts/voices/lines.mjs` to refresh `lines.json`, then `npm run voices`.
-- **After any clip changes**: raise the number in `VOICE_CACHE` (`src/audio/voice.ts`). Clips already heard are kept on the device under that name.
+- **After any clip changes**: raise the number in `VOICE_CACHE` (`src/audio/voice.ts`). Clips already heard are kept on the device under that name, and the ones kept under an earlier number are dropped.
 - **Change the voice**: replace `reference.wav` with ten seconds of a voice you have the right to use, then `npm run voices`.
 - **Free the disk**: the models and packages sit outside the project, about 19 GB. Delete `~/.cache/huggingface/hub/models--ResembleAI--chatterbox`, the Whisper and Kokoro folders next to it and `~/.pkuseg`, then run `uv cache clean`.
 
