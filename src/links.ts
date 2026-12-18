@@ -6,6 +6,8 @@ export const GAME_SHORT = 'GBC Academy';
 export const SHARE_NAME = 'Good Boys Club';
 /** The one score there is to show off, and the name it is shared under. Same words in every language. */
 export const CHALLENGE = 'barks challenge';
+/** What a shared score asks whoever sees its preview, on two lines. Same words in every language. */
+export const DARE = ['are you a', 'good boy?'] as const;
 
 /** Public address. Share text and duel links always point here. */
 export const SITE_HOST = 'barks.goodboys.club';

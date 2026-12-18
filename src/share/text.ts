@@ -53,13 +53,16 @@ export function claimOf(result: BarksResult): string {
 
 export const dareOf = (result: BarksResult): string => STRINGS[result.known].share.zDare;
 
-/** `name`: what the player chose to be called. It travels in the link, so whoever opens it sees who to beat. */
+/**
+ * `name`: what the player chose to be called. It travels in the link, so whoever opens it sees who to beat.
+ * The flags of the badge travel too, so the link's picture shows the same badge.
+ */
 export function postText(result: BarksResult, spoken: readonly Lang[], name = ''): string {
   return [
     `${SHARE_NAME} · ${CHALLENGE} · ${result.pairs}`,
     flagsOf(result, spoken).map((lang) => FLAG_EMOJI[lang]).join(''),
     lead(claimOf(result), dareOf(result), result.known),
-    challengeUrl({ pairs: result.pairs, langs: result.langs, name }),
+    challengeUrl({ pairs: result.pairs, langs: result.langs, name, flags: flagsOf(result, spoken) }),
   ].join('\n');
 }
 
