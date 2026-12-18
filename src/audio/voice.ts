@@ -18,7 +18,7 @@ export interface Voice {
 
 export const SLOW_RATE = 0.7;
 /** Where heard clips are kept on the device. Change the number when a clip is replaced, so everyone gets the new one. */
-export const VOICE_CACHE = 'voice-2';
+export const VOICE_CACHE = 'voice-3';
 export const clipUrl = (lang: Lang, id: ClipId) => `/voice/${lang}/${id}.mp3`;
 
 export function clipIds(lang: Lang): ClipId[] {
