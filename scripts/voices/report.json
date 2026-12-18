@@ -749,8 +749,8 @@
     "Vow, vow."
    ],
    "barks": 2,
-   "criterion": "Chosen by ear by the owner, among three candidates (18 Dec 2026). The candidates were the takes with two barks, no stray sound, a decayed ending and the voice's usual pitch that both recognisers, asked for English, write with a v (\"Vow, vow.\") and not with a w.",
-   "note": "Redone because the first clip said an English-like w (\"wow wow\"), as did all 76 takes the model spoke in German. This one was spoken with the model told the text is Polish and spelled \"Wał wał!\", which Polish reads with the German sound of \"Wau\". Whisper in German still writes \"Wow, wow.\" for the finished clip: it spells /vau/ and /wau/ alike, so that spelling confirms nothing either way. 70 takes were made this way (Polish, Italian and Russian spellings)."
+   "criterion": "Chosen by ear by the owner, among three candidates (18 Dec 2026). The candidates were the takes with two barks, no stray sound, a decayed ending and the voice's usual pitch that both recognisers, asked for English, write with a v (\"Vow, vow.\") and not with a w. ok is true because the owner's ear confirmed the clip, not because the recognisers did.",
+   "note": "Redone because the first clip said an English-like w (\"wow wow\"), as did all 76 takes the model spoke in German. This one was spoken with the model told the text is Polish and spelled \"Wał wał!\", which Polish reads with the German sound of \"Wau\". \"heard\" is what Whisper large-v3-turbo wrote, in German, for the take before it was mastered; for the finished clip it writes \"Wow, wow.\": it spells /vau/ and /wau/ alike, so that spelling confirms nothing either way. 70 takes were made this way (Polish, Italian and Russian spellings)."
   },
   {
    "lang": "de",
@@ -2124,7 +2124,7 @@
    "ratioMp3": 0.89,
    "heardV3": "Blaaf vormen.",
    "ratioV3": 0.86,
-   "criterion": "Chosen by ear by the owner, among three candidates (18 Dec 2026). The candidates were takes said in one stretch with no stray sound, a first vowel with the formants of this voice's Dutch short a, a last vowel with those of a soft e, \"voor me\" no more than about 10 dB under \"Blaf\", and a pitch near the voice's usual 86 Hz.",
+   "criterion": "Chosen by ear by the owner, among three candidates (18 Dec 2026). The candidates were takes said in one stretch with no stray sound, a first vowel with the formants of this voice's Dutch short a, a last vowel with those of a soft e, \"voor me\" no more than about 10 dB under \"Blaf\", and a pitch near the voice's usual 86 Hz. ok is true because the owner's ear confirmed the clip, not because the recognisers did.",
    "note": "Redone because in the first clip \"voor me\" came after a silence and 15 to 20 dB under \"Blaf\", at a creaky 70 Hz. Here the model said the line three times in a row and the third is kept: it is steadier on a longer text. First vowel F1 687 Hz, F2 1244 Hz; last vowel about 450/1470 Hz; \"voor\" as loud as \"Blaf\"; median pitch 91 Hz read in 5 ms steps (the 113.6 above is the pipeline's coarser reading). The recognisers run \"Blaf voor\" together (\"Blafor me.\", \"Blaaf vormen.\"): the f of \"Blaf\" and the v of \"voor\" meet. 124 new takes were made."
   },
   {
