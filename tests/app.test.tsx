@@ -121,14 +121,13 @@ describe('before the 18+ tap', () => {
     expect(screen.queryByRole('button', { name: en.sound })).toBeNull();
   });
 
-  it('offers to play with sound or muted, the entry taken last time first', () => {
+  it('offers to play with sound or muted, with sound as the main button whatever was taken last time', () => {
+    const order = () => [...document.querySelectorAll('.action-bar button')].map((b) => `${b.className}:${b.textContent}`);
     start();
-    expect(button(en.enterSound).className).toBe('primary');
-    expect(button(en.enterMuted).className).toBe('secondary');
+    expect(order()).toEqual([`primary:${en.enterSound}`, `secondary:${en.enterMuted}`]);
     cleanup();
     start({ saved: { sound: false } });
-    expect(button(en.enterMuted).className).toBe('primary');
-    expect(button(en.enterSound).className).toBe('secondary');
+    expect(order()).toEqual([`primary:${en.enterSound}`, `secondary:${en.enterMuted}`]);
   });
 
   it('asks again on every launch', () => {

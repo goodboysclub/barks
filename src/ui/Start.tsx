@@ -70,10 +70,6 @@ export function Start(props: Props) {
   const shut = !isOpen(saved, known, target, level);
   // Five levels done in any language: the reward stays within reach.
   const treat = started(saved).some((lang) => cleared(saved, lang) === DECKS.length);
-  const withSound = { label: t.enterSound, run: () => props.onEnter(true) };
-  const muted = { label: t.enterMuted, run: () => props.onEnter(false) };
-  // The entry taken last time comes first.
-  const [first, second] = saved.sound ? [withSound, muted] : [muted, withSound];
 
   const course = (
     <section key="course" className={`course ${stage === 'barks' ? '' : 'is-live'}`}>
@@ -162,8 +158,9 @@ export function Start(props: Props) {
           </button>
         ) : (
           <>
-            <button type="button" className="primary" onClick={first.run}>{first.label}</button>
-            <button type="button" className="secondary" onClick={second.run}>{second.label}</button>
+            {/* With sound is always the main one, whatever was taken last time. */}
+            <button type="button" className="primary" onClick={() => props.onEnter(true)}>{t.enterSound}</button>
+            <button type="button" className="secondary" onClick={() => props.onEnter(false)}>{t.enterMuted}</button>
           </>
         )}
       </div>
