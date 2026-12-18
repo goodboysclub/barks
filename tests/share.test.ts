@@ -7,7 +7,7 @@ import { PERFECT, PRAISE, STREAK_PRAISE } from '../src/data/praise.ts';
 import { PHRASES, ROW_IDS, STAGES } from '../src/data/vocab.ts';
 import { ENDONYM, HTML_LANG, LANGS, lead, nextLang, upper, type Lang } from '../src/i18n/lang.ts';
 import { STRINGS, levelOf } from '../src/i18n/strings.ts';
-import { CHALLENGE, GAME_NAME, GAME_SHORT, GAME_STAMP, boutiqueLink, profileLink } from '../src/links.ts';
+import { CHALLENGE, GAME_NAME, GAME_SHORT, GAME_STAMP, boutiqueLink, overHttps, profileLink } from '../src/links.ts';
 import { ROOM, STRIKE, badgeOf, flagSpots } from '../src/share/badge.ts';
 import { challengePath, challengeUrl, parseChallenge, verdictOf } from '../src/share/challenge.ts';
 import { claimOf, flagsOf, outcomeOf, postText, scoreLine, xComposerUrl, type BarksResult, type RoundResult } from '../src/share/text.ts';
@@ -187,6 +187,19 @@ describe('the badge', () => {
     expect(fitStamp('ACADEMY', 60, 210)).toBe(60);
     expect(fitStamp('日本語', 90, 160)).toBe(53);
     expect(fitStamp('6/7', 86, 160)).toBe(86);
+  });
+});
+
+describe('plain http', () => {
+  it('goes to the same address over https, duel and all', () => {
+    expect(overHttps('http://barks.goodboys.club/')).toBe('https://barks.goodboys.club/');
+    expect(overHttps('http://barks.goodboys.club/c/?s=43&l=fr.de&n=Rex')).toBe('https://barks.goodboys.club/c/?s=43&l=fr.de&n=Rex');
+  });
+
+  it('leaves https and a local run where they are', () => {
+    expect(overHttps('https://barks.goodboys.club/c/?s=43')).toBeNull();
+    expect(overHttps('http://localhost:5173/')).toBeNull();
+    expect(overHttps('http://127.0.0.1:8799/c/?s=43')).toBeNull();
   });
 });
 

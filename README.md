@@ -48,6 +48,7 @@ A push to `main` builds the game and publishes it twice. Nothing else is needed.
 The address is `https://barks.goodboys.club/`, fixed in `src/links.ts`. Which of the two answers there is the DNS record of `barks`, declared in the `dnscontrol` repository: a CNAME to `goodboysclub.github.io` is GitHub Pages; the same record through Cloudflare's proxy is Cloudflare, by the route in `wrangler.toml`. The game plays the same on both. Only Cloudflare draws each sender's badge.
 
 - `/c/` is the page behind every duel link.
+- Opened over plain `http://`, the page takes itself to `https://` before it starts (`overHttps` in `src/links.ts`): Cloudflare answers http as it is.
 - A new version takes over as soon as it is downloaded, and the open page reloads itself to show it: at once while the player is still at the 18+ door, otherwise once the player is back on the home screen and the app goes to the background. Never on a level, the challenge or a result (`src/update.ts`, `src/main.tsx`).
 
 ## Duel links
