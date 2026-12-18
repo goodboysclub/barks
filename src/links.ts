@@ -13,6 +13,17 @@ export const DARE = ['are you a', 'good boy?'] as const;
 export const SITE_HOST = 'barks.goodboys.club';
 export const SITE_URL = `https://${SITE_HOST}`;
 
+/**
+ * The same address over https, when the game's own address was opened over plain http; otherwise null.
+ * Without https a browser gives the game no offline copy, no install and no copy button. A local run stays as it is.
+ */
+export const overHttps = (address: string): string | null => {
+  const url = new URL(address);
+  if (url.protocol !== 'http:' || url.hostname !== SITE_HOST) return null;
+  url.protocol = 'https:';
+  return url.href;
+};
+
 /** Where in the game a link out was shown. */
 export type Placement = 'home' | 'reward' | 'barks';
 
