@@ -17,8 +17,9 @@ export function shareTags(challenge: Challenge | null): readonly (readonly [kind
   const dare = DARE.join(' ');
   const worn = (challenge?.flags ?? challenge?.langs ?? []).length;
   const flags = worn === 1 ? 'one flag' : `${worn} flags`;
+  // The name is not said here: the picture leaves off one its fonts cannot draw.
   const badge = challenge
-    ? `${challenge.name ? `${challenge.name}’s` : 'A'} metal dog tag stamped ${CHALLENGE.toUpperCase()} and ${challenge.pairs}, with ${flags} on it`
+    ? `A metal dog tag stamped ${CHALLENGE.toUpperCase()} and ${challenge.pairs}, with ${flags} on it`
     : `A metal dog tag stamped ${CHALLENGE.toUpperCase()}, with twelve flags on it`;
   return [
     ['property', 'og:type', 'website'],

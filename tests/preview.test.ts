@@ -98,7 +98,7 @@ describe('the picture of a duel link', () => {
       .toBe(`${SITE_URL}/c/?s=47&l=fr&n=Rex&f=en.de.ja`);
     const { pen: watching } = watched();
     expect(challengePreview(watching, polyglot)).not.toBe(challengePreview(watching, { ...polyglot, flags: undefined }));
-    expect(tagOf(sharePage(shell, polyglot)!, 'og:image:alt')).toBe('Rex’s metal dog tag stamped BARKS CHALLENGE and 60, with 6 flags on it. are you a good boy?');
+    expect(tagOf(sharePage(shell, polyglot)!, 'og:image:alt')).toBe('A metal dog tag stamped BARKS CHALLENGE and 60, with 6 flags on it. are you a good boy?');
   });
 
   it('is nothing without a score and a language, or at another address', () => {
@@ -126,8 +126,9 @@ describe('the duel page', () => {
     expect(tagOf(page, 'og:image')).toBe(`${SITE_URL}/og/c.png?s=43&amp;l=fr.de&amp;n=Rex&amp;v=1`);
     expect(tagOf(page, 'og:url')).toBe(`${SITE_URL}/c/?s=43&amp;l=fr.de&amp;n=Rex`);
     expect(tagOf(page, 'og:description')).toBe('are you a good boy? beat Rex’s 43. match the pairs. beat the clock.');
-    expect(tagOf(page, 'og:image:alt')).toBe('Rex’s metal dog tag stamped BARKS CHALLENGE and 43, with 2 flags on it. are you a good boy?');
-    expect(tagOf(sharePage(shell, { ...rex, langs: ['fr'], name: '' })!, 'og:image:alt')).toBe('A metal dog tag stamped BARKS CHALLENGE and 43, with one flag on it. are you a good boy?');
+    // The picture leaves off a name its fonts cannot draw, so its description names nobody.
+    expect(tagOf(page, 'og:image:alt')).toBe('A metal dog tag stamped BARKS CHALLENGE and 43, with 2 flags on it. are you a good boy?');
+    expect(tagOf(sharePage(shell, { ...rex, langs: ['fr'], name: 'レックス' })!, 'og:image:alt')).toBe('A metal dog tag stamped BARKS CHALLENGE and 43, with one flag on it. are you a good boy?');
   });
 
   it('is the game’s own page, with only the share block rewritten', () => {
