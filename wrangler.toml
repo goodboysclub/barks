@@ -1,0 +1,34 @@
+#:schema node_modules/wrangler/config-schema.json
+#
+# barks.goodboys.club on Cloudflare: the built game served as plain files, and one Worker
+# (worker/index.ts) for what a duel link shows where it is posted.
+
+name = "gbc-barks"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# A route, and not `custom_domain = true`: DNS for goodboys.club is declared in dnscontrol, which
+# deletes records it does not know, and a custom domain makes Cloudflare create one behind its back.
+# A route only needs the name to have a proxied record, which dnscontrol declares.
+routes = [{ pattern = "barks.goodboys.club/*", zone_name = "goodboys.club" }]
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+# Every address is a file, served without running the Worker, except these two.
+run_worker_first = ["/c/", "/og/c.png"]
+
+# The fonts the badges are stamped with, and the logo's drawing.
+[[rules]]
+type = "Data"
+globs = ["**/*.woff"]
+fallthrough = true
+
+[[rules]]
+type = "Text"
+globs = ["**/*.svg"]
+fallthrough = true
+
+[observability]
+enabled = true
