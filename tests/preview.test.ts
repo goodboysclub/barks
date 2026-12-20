@@ -93,8 +93,8 @@ describe('the picture of a duel link', () => {
     // A badge with the same flags as the link's languages adds nothing to the link.
     expect(challengePath({ ...rex, flags: ['fr', 'de'] })).toBe('/c/?s=43&l=fr.de&n=Rex');
     expect(parseChallenge('/c/', '?s=43&l=fr.de&n=Rex&f=fr.xx')).toEqual(rex);
-    // The post writes them: the badge of someone who speaks four languages, on a board of one.
-    expect(postText({ kind: 'barks', known: 'en', langs: ['fr'], pairs: 47, rival: null }, ['de', 'ja', 'fr', 'en'], 'Rex').split('\n')[3])
+    // The post's link lists them: the badge of someone who speaks four languages, on a board of one.
+    expect(postText({ kind: 'barks', known: 'en', langs: ['fr'], pairs: 47, rival: null }, ['de', 'ja', 'fr', 'en'], 'Rex').split('\n')[1])
       .toBe(`${SITE_URL}/c/?s=47&l=fr&n=Rex&f=en.de.ja`);
     const { pen: watching } = watched();
     expect(challengePreview(watching, polyglot)).not.toBe(challengePreview(watching, { ...polyglot, flags: undefined }));

@@ -9,7 +9,7 @@ interface Props {
   readonly t: Strings;
   readonly result: BarksResult;
   readonly name: string;
-  /** Languages the player barks in: their flags go on the badge and in the post. */
+  /** Languages the player barks in: their flags go on the badge and in the link. */
   readonly spoken: readonly Lang[];
   onClose(): void;
 }

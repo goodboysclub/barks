@@ -2,7 +2,7 @@ export const GAME_NAME = 'Good Boys Club Academy';
 /** Stamped next to the Good Boys Club logo, which already says the rest. */
 export const GAME_STAMP = 'ACADEMY';
 export const GAME_SHORT = 'GBC Academy';
-/** What gets shared, the picture and the post, carries the club's name alone. */
+/** What a shared link shows carries the club's name alone. */
 export const SHARE_NAME = 'Good Boys Club';
 /** The one score there is to show off, and the name it is shared under. Same words in every language. */
 export const CHALLENGE = 'barks challenge';

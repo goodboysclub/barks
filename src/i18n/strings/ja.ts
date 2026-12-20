@@ -98,9 +98,7 @@ const ja: Dict = {
     imageCopied: '画像をコピーした。投稿に貼り付けて。',
     imageNotCopied: '画像を保存して、投稿に追加して。',
     copyFailed: 'コピーできなかった。文章を選択して。',
-    zClaim: '{pairs}。',
-    zClaimWon: '勝った、{a} 対 {b}。',
-    zDare: '次はお前の番だ',
+    claim: (n) => `時間切れまでに犬のコマンドを${n}個訳した。`,
   },
 };
 

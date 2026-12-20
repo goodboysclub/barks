@@ -1,4 +1,4 @@
-import { slavic, type Dict } from './types.ts';
+import { polish, type Dict } from './types.ts';
 
 const pl: Dict = {
   lang: 'pl',
@@ -10,7 +10,7 @@ const pl: Dict = {
     en: 'to angielski', fr: 'to francuski', de: 'to niemiecki', it: 'to włoski', es: 'to hiszpański', pt: 'to portugalski',
     nl: 'to niderlandzki', pl: 'to polski', el: 'to grecki', ru: 'to rosyjski', zh: 'to chiński', ja: 'to japoński',
   },
-  pairs: (n) => slavic(n, 'para', 'pary', 'par'),
+  pairs: (n) => polish(n, 'para', 'pary', 'par'),
   tagline: 'hau hau. dobry chłopiec.',
   iSpeak: 'mówię',
   teachMe: 'naucz mnie',
@@ -99,9 +99,7 @@ const pl: Dict = {
     imageCopied: 'obraz skopiowany. wklej go do posta.',
     imageNotCopied: 'zapisz obraz i dodaj go do posta.',
     copyFailed: 'nie udało się skopiować. zaznacz tekst.',
-    zClaim: '{pairs}.',
-    zClaimWon: 'wygrałem, {a} do {b}.',
-    zDare: 'twoja kolej',
+    claim: (n) => `Właśnie przetłumaczyłem ${polish(n, 'psią komendę', 'psie komendy', 'psich komend')}, zanim skończył się czas.`,
   },
 };
 

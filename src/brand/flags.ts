@@ -77,12 +77,6 @@ export const FLAGS: Record<Lang, readonly FlagShape[]> = {
   ],
 };
 
-/** For plain text only, such as a post. Screens and pictures use the drawn flags. */
-export const FLAG_EMOJI: Record<Lang, string> = {
-  en: '🇬🇧', fr: '🇫🇷', de: '🇩🇪', it: '🇮🇹', es: '🇪🇸', pt: '🇧🇷',
-  nl: '🇳🇱', pl: '🇵🇱', el: '🇬🇷', ru: '🇷🇺', zh: '🇨🇳', ja: '🇯🇵',
-};
-
 /** One flag as SVG markup, for the scripts that draw link previews. */
 export function flagMarkup(lang: Lang, x: number, y: number, width: number): string {
   const height = (width * FLAG.height) / FLAG.width;

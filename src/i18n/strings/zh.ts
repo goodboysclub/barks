@@ -99,9 +99,7 @@ const zh: Dict = {
     imageCopied: '图片已复制。粘贴到你的帖子里。',
     imageNotCopied: '保存图片，再加到你的帖子里。',
     copyFailed: '复制失败。请手动选中文字。',
-    zClaim: '{pairs}。',
-    zClaimWon: '我赢了，{a} 比 {b}。',
-    zDare: '该你了',
+    claim: (n) => `我刚在倒计时结束前翻译了 ${n} 条训狗口令。`,
   },
 };
 

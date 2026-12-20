@@ -1,10 +1,8 @@
-import { FLAG_EMOJI } from '../brand/flags.ts';
 import type { DeckId } from '../data/vocab.ts';
 import { clock } from '../game/stopwatch.ts';
 import type { Best } from '../game/storage.ts';
-import { LANGS, lead, type Lang } from '../i18n/lang.ts';
+import { LANGS, type Lang } from '../i18n/lang.ts';
 import { STRINGS } from '../i18n/strings.ts';
-import { CHALLENGE, SHARE_NAME } from '../links.ts';
 import { challengeUrl, verdictOf, type Verdict } from './challenge.ts';
 
 /** A level just finished. Shown on its reward, never posted. */
@@ -45,25 +43,14 @@ export function flagsOf(result: Result, spoken: readonly Lang[]): Lang[] {
 /** "6/7 · 0:48" */
 export const scoreLine = (run: Best): string => (run.seconds === null ? `${run.score}/7` : `${run.score}/7 · ${clock(run.seconds)}`);
 
-/** What the player says about himself in the post. */
-export function claimOf(result: BarksResult): string {
-  const t = STRINGS[result.known].share;
-  return outcomeOf(result) === 'won' ? t.zClaimWon(result.pairs, result.rival!) : t.zClaim(result.pairs);
-}
-
-export const dareOf = (result: BarksResult): string => STRINGS[result.known].share.zDare;
-
 /**
+ * The post: one sentence, then the link. The badge and its flags are in the picture that goes with it.
  * `name`: what the player chose to be called. It travels in the link, so whoever opens it sees who to beat.
  * The flags of the badge travel too, so the link's picture shows the same badge.
  */
 export function postText(result: BarksResult, spoken: readonly Lang[], name = ''): string {
-  return [
-    `${SHARE_NAME} · ${CHALLENGE} · ${result.pairs}`,
-    flagsOf(result, spoken).map((lang) => FLAG_EMOJI[lang]).join(''),
-    lead(claimOf(result), dareOf(result), result.known),
-    challengeUrl({ pairs: result.pairs, langs: result.langs, name, flags: flagsOf(result, spoken) }),
-  ].join('\n');
+  const link = challengeUrl({ pairs: result.pairs, langs: result.langs, name, flags: flagsOf(result, spoken) });
+  return `${STRINGS[result.known].share.claim(result.pairs)}\n${link}`;
 }
 
 export function xComposerUrl(text: string): string {

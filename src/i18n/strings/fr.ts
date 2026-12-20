@@ -101,9 +101,7 @@ const fr: Dict = {
     imageCopied: 'image copiée. colle-la dans ton post.',
     imageNotCopied: 'enregistre l’image et ajoute-la à ton post.',
     copyFailed: 'copie impossible. sélectionne le texte.',
-    zClaim: '{pairs}.',
-    zClaimWon: 'j’ai gagné, {a} à {b}.',
-    zDare: 'à toi',
+    claim: (n) => `Je viens de traduire ${n} ordre${n > 1 ? 's' : ''} de dressage avant la fin du chrono.`,
   },
 };
 

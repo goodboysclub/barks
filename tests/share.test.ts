@@ -1,16 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { clipIds, clipUrl } from '../src/audio/voice.ts';
-import { FLAGS, FLAG_EMOJI, flagMarkup } from '../src/brand/flags.ts';
+import { FLAGS, flagMarkup } from '../src/brand/flags.ts';
 import { fitStamp } from '../src/brand/tag.ts';
 import { PERFECT, PRAISE, STREAK_PRAISE } from '../src/data/praise.ts';
 import { PHRASES, ROW_IDS, STAGES } from '../src/data/vocab.ts';
-import { ENDONYM, HTML_LANG, LANGS, lead, nextLang, upper, type Lang } from '../src/i18n/lang.ts';
+import { ENDONYM, HTML_LANG, LANGS, nextLang, upper, type Lang } from '../src/i18n/lang.ts';
 import { STRINGS, levelOf } from '../src/i18n/strings.ts';
 import { CHALLENGE, GAME_NAME, GAME_SHORT, GAME_STAMP, boutiqueLink, overHttps, profileLink } from '../src/links.ts';
 import { ROOM, STRIKE, badgeOf, flagSpots } from '../src/share/badge.ts';
 import { challengePath, challengeUrl, parseChallenge, verdictOf } from '../src/share/challenge.ts';
-import { claimOf, flagsOf, outcomeOf, postText, scoreLine, xComposerUrl, type BarksResult, type RoundResult } from '../src/share/text.ts';
+import { flagsOf, outcomeOf, postText, scoreLine, xComposerUrl, type BarksResult, type RoundResult } from '../src/share/text.ts';
 
 const round = (over: Partial<RoundResult> = {}): RoundResult => ({ kind: 'round', known: 'en', target: 'fr', deck: 3, score: 6, seconds: 48, ...over });
 const barks = (over: Partial<BarksResult> = {}): BarksResult => ({ kind: 'barks', known: 'en', langs: ['fr', 'de', 'it'], pairs: 47, rival: null, ...over });
@@ -75,31 +75,46 @@ describe('who wins', () => {
 });
 
 describe('the post', () => {
-  it('is the barks score: the name, the pairs, the flags, one link', () => {
-    expect(postText(barks(), ['fr', 'de', 'it']).split('\n')).toEqual([
-      'Good Boys Club · barks challenge · 47',
-      '🇫🇷🇩🇪🇮🇹',
-      '47 pairs. your turn:',
-      'https://barks.goodboys.club/c/?s=47&l=fr.de.it',
-    ]);
-    expect(postText(barks(), ['fr', 'de', 'it'], 'REX').split('\n')[3]).toBe('https://barks.goodboys.club/c/?s=47&l=fr.de.it&n=REX');
+  it('is one sentence that says what was done, then the link', () => {
+    expect(postText(barks(), ['fr', 'de', 'it'])).toBe(
+      'I just translated 47 pup commands before the clock ran out.\nhttps://barks.goodboys.club/c/?s=47&l=fr.de.it',
+    );
+    expect(postText(barks({ known: 'fr' }), ['fr', 'de', 'it'], 'REX')).toBe(
+      'Je viens de traduire 47 ordres de dressage avant la fin du chrono.\nhttps://barks.goodboys.club/c/?s=47&l=fr.de.it&n=REX',
+    );
+    // Whoever reads it did not see the duel: a win reads the same.
+    expect(postText(barks({ rival: 30 }), [])).toBe(postText(barks(), []));
   });
 
-  it('grows a flag with every language spoken', () => {
-    expect(postText(barks({ langs: ['fr'] }), ['de', 'ja', 'fr', 'en']).split('\n')[1]).toBe('🇬🇧🇫🇷🇩🇪🇯🇵');
+  it('counts as each language does, in one sentence with nothing of the game’s own words', () => {
+    for (const known of LANGS) {
+      const { claim } = STRINGS[known].share;
+      for (const n of [0, 1, 2, 5, 21, 22, 47, 101]) {
+        expect(claim(n), known).toMatch(new RegExp(`^[^.。]*(?<!\\d)${n}(?!\\d)[^.。]*[.。]$`));
+        expect(claim(n), known).not.toContain(STRINGS[known].pairs(n));
+      }
+      expect(claim(47), known).not.toMatch(/barks|club|:|·/i);
+    }
+    const one = { en: '1 pup command ', fr: '1 ordre de', de: '1 Hundekommando ', it: '1 comando ', es: '1 orden ', pt: '1 comando ', nl: '1 hondencommando ', el: '1 εντολή ' };
+    const two = { en: '2 pup commands ', fr: '2 ordres de', de: '2 Hundekommandos ', it: '2 comandi ', es: '2 órdenes ', pt: '2 comandos ', nl: '2 hondencommando’s ', el: '2 εντολές ' };
+    for (const known of Object.keys(one) as (keyof typeof one)[]) {
+      expect(STRINGS[known].share.claim(1)).toContain(one[known]);
+      expect(STRINGS[known].share.claim(2)).toContain(two[known]);
+    }
+    // 21 counts like 1 in Russian, like 5 in Polish.
+    const counted = (known: 'pl' | 'ru') => [0, 1, 2, 5, 12, 21, 22, 47, 101].map((n) => /\d+ \S+ [^\s,]+/.exec(STRINGS[known].share.claim(n))![0]);
+    expect(counted('pl')).toEqual(['0 psich komend', '1 psią komendę', '2 psie komendy', '5 psich komend', '12 psich komend', '21 psich komend', '22 psie komendy', '47 psich komend', '101 psich komend']);
+    expect(counted('ru')).toEqual(['0 собачьих команд', '1 собачью команду', '2 собачьи команды', '5 собачьих команд', '12 собачьих команд', '21 собачью команду', '22 собачьи команды', '47 собачьих команд', '101 собачью команду']);
+  });
+
+  it('goes with a badge that grows a flag with every language spoken', () => {
+    expect(flagsOf(barks({ langs: ['fr'] }), ['de', 'ja', 'fr', 'en'])).toEqual(['en', 'fr', 'de', 'ja']);
     // The languages just played count, even one borrowed from a rival for the duel.
     expect(flagsOf(barks(), ['fr'])).toEqual(['fr', 'de', 'it']);
     expect(flagsOf(round({ target: 'it' }), ['fr'])).toEqual(['fr', 'it']);
   });
 
-  it('brags after a win', () => {
-    expect(claimOf(barks({ rival: 30 }))).toBe('I won, 47 to 30.');
-    expect(claimOf(barks({ rival: 60 }))).toBe('47 pairs.');
-  });
-
-  it('punctuates as each language does', () => {
-    expect(postText(barks({ known: 'fr' }), []).split('\n')[2]).toBe('47 paires. à toi\u00a0:');
-    expect(lead('甲。', '乙', 'zh')).toBe('甲。乙：');
+  it('writes capitals and scores as each language does', () => {
     expect(upper('Ελληνικά', 'el')).toBe('ΕΛΛΗΝΙΚΑ');
     expect(scoreLine({ score: 5, seconds: null })).toBe('5/7');
     expect(scoreLine({ score: 5, seconds: 125 })).toBe('5/7 · 2:05');
@@ -235,13 +250,10 @@ describe('twelve languages', () => {
     for (const lang of LANGS) {
       expect(FLAGS[lang].length).toBeGreaterThan(1);
       expect(flagMarkup(lang, 0, 0, 60)).toMatch(/^<svg[^>]+viewBox="0 0 60 40">.+<\/svg>$/);
-      expect(FLAG_EMOJI[lang]).toMatch(/^\p{Regional_Indicator}{2}$/u);
       expect(ENDONYM[lang].length).toBeGreaterThan(1);
       expect(HTML_LANG[lang].startsWith(lang)).toBe(true);
       expect(nextLang(lang, lang === 'en' ? 'fr' : 'en')).not.toBe(lang);
     }
-    // The owner's picks: United Kingdom, Spain, Brazil.
-    expect([FLAG_EMOJI.en, FLAG_EMOJI.es, FLAG_EMOJI.pt]).toEqual(['🇬🇧', '🇪🇸', '🇧🇷']);
     expect(HTML_LANG.pt).toBe('pt-BR');
   });
 
@@ -262,11 +274,11 @@ describe('twelve languages', () => {
       const said = [
         ...LANGS.flatMap((l) => [t.cue('sir', l), t.cue('pup', l), t.cueBark(l), t.cueBuild(l), t.barkQuestion(l), t.thatIs(l), t.nowIn(l)]),
         ...STAGES.flatMap((s) => [t.stage(s), t.level(s), t.start(s), t.locked(s), ...(s === 1 || s === 'barks' ? [] : [t.intro(s)])]),
-        ...[0, 1, 2, 3, 5, 12, 21, 22, 47, 101].flatMap((n) => [t.pairs(n), t.bestPairs(n), t.z.done(n), t.z.challenge('', n), t.z.challenge('Rex', n), t.share.zClaim(n), t.progress(n), t.reviewsLeft(n)]),
+        ...[0, 1, 2, 3, 5, 12, 21, 22, 47, 101].flatMap((n) => [t.pairs(n), t.bestPairs(n), t.z.done(n), t.z.challenge('', n), t.z.challenge('Rex', n), t.share.claim(n), t.progress(n), t.reviewsLeft(n)]),
         ...(['won', 'tied'] as const).flatMap((v) => [t.z.verdict[v], t.z.stamp[v]]),
         t.z.versus('', 30), t.z.versus('Rex', 30), t.z.time, t.nameAsk, t.gift.earned, t.gift.offer, t.gift.code, t.gift.copied,
         t.best('6/7 · 0:48'), t.scoreIn('6/7', '0:48'), t.progressOf(2, 5),
-        t.share.zClaimWon(47, 30), t.share.zDare, t.tagline, t.enterSound, t.enterMuted, t.z.playShare,
+        t.tagline, t.enterSound, t.enterMuted, t.z.playShare,
       ];
       for (const line of said) {
         expect(line, known).not.toMatch(/[{}]|undefined|NaN|\[object/);
@@ -284,7 +296,7 @@ describe('twelve languages', () => {
     }
     expect(STRINGS.en.tagline).toBe('woof woof. good boy.');
     expect(STRINGS.en.level(2)).toBe('level 2 · at heel');
-    expect(STRINGS.pl.pairs(22)).toBe('22 pary');
+    expect([1, 21, 22].map(STRINGS.pl.pairs)).toEqual(['1 para', '21 par', '22 pary']);
     expect(STRINGS.ru.pairs(47)).toBe('47 пар');
   });
 

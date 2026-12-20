@@ -99,9 +99,7 @@ const pt: Dict = {
     imageCopied: 'imagem copiada. cole no seu post.',
     imageNotCopied: 'salve a imagem e adicione ao seu post.',
     copyFailed: 'não deu para copiar. selecione o texto.',
-    zClaim: '{pairs}.',
-    zClaimWon: 'ganhei, {a} a {b}.',
-    zDare: 'sua vez',
+    claim: (n) => `Acabei de traduzir ${n} ${n === 1 ? 'comando' : 'comandos'} de adestramento antes do tempo acabar.`,
   },
 };
 

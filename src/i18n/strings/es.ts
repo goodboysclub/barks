@@ -99,9 +99,7 @@ const es: Dict = {
     imageCopied: 'imagen copiada. pégala en tu post.',
     imageNotCopied: 'guarda la imagen y añádela a tu post.',
     copyFailed: 'no se pudo copiar. selecciona el texto.',
-    zClaim: '{pairs}.',
-    zClaimWon: 'he ganado, {a} a {b}.',
-    zDare: 'te toca',
+    claim: (n) => `Acabo de traducir ${n} ${n === 1 ? 'orden' : 'órdenes'} para perros antes de que se agotara el tiempo.`,
   },
 };
 

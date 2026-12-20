@@ -782,9 +782,7 @@ describe('the reward', () => {
     expect(document.querySelectorAll('.share-card')).toHaveLength(1);
     expect(screen.queryByRole('switch')).toBeNull();
     expect(document.querySelector('.share-text')!.textContent).toBe([
-      'Good Boys Club · barks challenge · 4',
-      '🇫🇷🇩🇪🇯🇵',
-      '4 pairs. your turn:',
+      'I just translated 4 pup commands before the clock ran out.',
       'https://barks.goodboys.club/c/?s=4&l=fr.de.ja&n=REX',
     ].join('\n'));
   });
