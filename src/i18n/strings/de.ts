@@ -98,9 +98,7 @@ const de: Dict = {
     imageCopied: 'Bild kopiert. füg es in deinen Post ein.',
     imageNotCopied: 'sicher das Bild und häng es an deinen Post.',
     copyFailed: 'kopieren ging nicht. markier den Text.',
-    zClaim: '{pairs}.',
-    zClaimWon: 'gewonnen, {a} zu {b}.',
-    zDare: 'du bist dran',
+    claim: (n) => `Ich habe gerade ${n} ${n === 1 ? 'Hundekommando' : 'Hundekommandos'} übersetzt, bevor die Zeit um war.`,
   },
 };
 

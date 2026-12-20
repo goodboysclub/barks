@@ -98,9 +98,7 @@ const en: Dict = {
     imageCopied: 'image copied. paste it into your post.',
     imageNotCopied: 'save the image and add it to your post.',
     copyFailed: 'couldn’t copy. select the text.',
-    zClaim: '{pairs}.',
-    zClaimWon: 'I won, {a} to {b}.',
-    zDare: 'your turn',
+    claim: (n) => `I just translated ${n} pup ${n === 1 ? 'command' : 'commands'} before the clock ran out.`,
   },
 };
 

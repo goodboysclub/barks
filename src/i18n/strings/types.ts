@@ -115,10 +115,8 @@ export interface Dict {
     readonly imageCopied: string;
     readonly imageNotCopied: string;
     readonly copyFailed: string;
-    /** First person: the player is the one posting. */
-    readonly zClaim: string;
-    readonly zClaimWon: string;
-    readonly zDare: string;
+    /** The post: one sentence the player could have typed, that someone who never saw the game understands. */
+    claim(pairs: number): string;
   };
 }
 
@@ -211,9 +209,7 @@ export interface Strings {
     imageCopied: string;
     imageNotCopied: string;
     copyFailed: string;
-    zClaim(pairs: number): string;
-    zClaimWon(mine: number, theirs: number): string;
-    zDare: string;
+    claim(pairs: number): string;
   };
 }
 
@@ -281,8 +277,7 @@ export function build(d: Dict): Strings {
     },
     share: {
       ...plain(d.share),
-      zClaim: (n) => say(d.share.zClaim, { pairs: d.pairs(n) }),
-      zClaimWon: (a, b) => say(d.share.zClaimWon, { a, b }),
+      claim: (n) => say(d.share.claim(n)),
     },
   };
 }

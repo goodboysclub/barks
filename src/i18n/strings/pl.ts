@@ -99,9 +99,7 @@ const pl: Dict = {
     imageCopied: 'obraz skopiowany. wklej go do posta.',
     imageNotCopied: 'zapisz obraz i dodaj go do posta.',
     copyFailed: 'nie udało się skopiować. zaznacz tekst.',
-    zClaim: '{pairs}.',
-    zClaimWon: 'wygrałem, {a} do {b}.',
-    zDare: 'twoja kolej',
+    claim: (n) => `Właśnie przetłumaczyłem ${slavic(n, 'psią komendę', 'psie komendy', 'psich komend')}, zanim skończył się czas.`,
   },
 };
 

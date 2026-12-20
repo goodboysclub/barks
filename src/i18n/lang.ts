@@ -18,12 +18,6 @@ export const UNSPACED: readonly Lang[] = ['zh', 'ja'];
 /** Capitals the way the language writes them: Greek drops its accents. */
 export const upper = (text: string, lang: Lang): string => text.toLocaleUpperCase(HTML_LANG[lang]);
 
-/** Joins two sentences and ends on a colon, as the language punctuates. */
-export function lead(first: string, second: string, lang: Lang): string {
-  if (UNSPACED.includes(lang)) return `${first}${second}：`;
-  return `${first} ${second}${lang === 'fr' ? NBSP : ''}:`;
-}
-
 export function isLang(value: unknown): value is Lang {
   return typeof value === 'string' && (LANGS as readonly string[]).includes(value);
 }
