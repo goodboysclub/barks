@@ -217,13 +217,17 @@ export interface Strings {
 export const forms = (names: Record<Lang, string>, make: (name: string) => string) =>
   Object.fromEntries(LANGS.map((lang) => [lang, make(names[lang])])) as Record<Lang, string>;
 
-/** Polish and Russian count 1 pair, 2 to 4 pairs, 5 pairs differently. */
+/** Polish and Russian count 1 pair, 2 to 4 pairs, 5 pairs differently. As written, Russian: 21 counts like 1. */
 export function slavic(n: number, one: string, few: string, many: string): string {
   const tens = n % 100;
   const units = n % 10;
   if (units === 1 && tens !== 11) return `${n} ${one}`;
   return `${n} ${units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many}`;
 }
+
+/** Polish keeps the singular for 1 alone: "1 para", then "21 par". */
+export const polish = (n: number, one: string, few: string, many: string): string =>
+  n !== 1 && n % 10 === 1 ? `${n} ${many}` : slavic(n, one, few, many);
 
 type Values = Record<string, string | number>;
 

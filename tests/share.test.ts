@@ -95,9 +95,16 @@ describe('the post', () => {
       }
       expect(claim(47), known).not.toMatch(/barks|club|:|·/i);
     }
-    expect(STRINGS.en.share.claim(1)).toBe('I just translated 1 pup command before the clock ran out.');
-    expect(STRINGS.pl.share.claim(22)).toBe('Właśnie przetłumaczyłem 22 psie komendy, zanim skończył się czas.');
-    expect(STRINGS.ru.share.claim(47)).toBe('Я только что перевёл 47 собачьих команд, пока не вышло время.');
+    const one = { en: '1 pup command ', fr: '1 ordre de', de: '1 Hundekommando ', it: '1 comando ', es: '1 orden ', pt: '1 comando ', nl: '1 hondencommando ', el: '1 εντολή ' };
+    const two = { en: '2 pup commands ', fr: '2 ordres de', de: '2 Hundekommandos ', it: '2 comandi ', es: '2 órdenes ', pt: '2 comandos ', nl: '2 hondencommando’s ', el: '2 εντολές ' };
+    for (const known of Object.keys(one) as (keyof typeof one)[]) {
+      expect(STRINGS[known].share.claim(1)).toContain(one[known]);
+      expect(STRINGS[known].share.claim(2)).toContain(two[known]);
+    }
+    // 21 counts like 1 in Russian, like 5 in Polish.
+    const counted = (known: 'pl' | 'ru') => [0, 1, 2, 5, 12, 21, 22, 47, 101].map((n) => /\d+ \S+ [^\s,]+/.exec(STRINGS[known].share.claim(n))![0]);
+    expect(counted('pl')).toEqual(['0 psich komend', '1 psią komendę', '2 psie komendy', '5 psich komend', '12 psich komend', '21 psich komend', '22 psie komendy', '47 psich komend', '101 psich komend']);
+    expect(counted('ru')).toEqual(['0 собачьих команд', '1 собачью команду', '2 собачьи команды', '5 собачьих команд', '12 собачьих команд', '21 собачью команду', '22 собачьи команды', '47 собачьих команд', '101 собачью команду']);
   });
 
   it('goes with a badge that grows a flag with every language spoken', () => {
@@ -289,7 +296,7 @@ describe('twelve languages', () => {
     }
     expect(STRINGS.en.tagline).toBe('woof woof. good boy.');
     expect(STRINGS.en.level(2)).toBe('level 2 · at heel');
-    expect(STRINGS.pl.pairs(22)).toBe('22 pary');
+    expect([1, 21, 22].map(STRINGS.pl.pairs)).toEqual(['1 para', '21 par', '22 pary']);
     expect(STRINGS.ru.pairs(47)).toBe('47 пар');
   });
 

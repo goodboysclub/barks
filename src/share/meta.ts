@@ -9,7 +9,7 @@ const BLOCK = /<!-- share:start -->[\s\S]*<!-- share:end -->/;
 const attribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
- * How a duel link looks where it is posted. A shared score reads the same in the post, on the card and here: the club, then the challenge.
+ * How a duel link looks where it is posted. The club, then the challenge, as on the card.
  * `challenge`: what the link carries, where something can draw the sender's own badge. Without it, the picture is the same for every link.
  */
 export function shareTags(challenge: Challenge | null): readonly (readonly [kind: 'property' | 'name', key: string, value: string])[] {
