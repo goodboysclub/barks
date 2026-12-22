@@ -292,12 +292,13 @@ h1:focus, h2:focus { outline: none; }
 .start-body { position: relative; display: flex; flex-direction: column; justify-content: space-evenly; gap: 14px; flex: 1; padding: 2px 0 6px; }
 .start-top { position: absolute; top: 0; right: -8px; }
 .hero { display: flex; flex-direction: column; align-items: center; }
-/* The Good Boys Club label sits right on the tag: together they spell the name. */
-.lockup { display: flex; flex-direction: column; align-items: center; }
-.lockup .brand-label img { height: 20px; }
-/* The name stays small: the screen is about what is played next. */
-.tag-start { width: min(34vw, 13dvh, 148px); min-width: 96px; }
-.start.is-back .tag-start { width: min(26vw, 10dvh, 116px); min-width: 80px; }
+/* Three centered lines: the club above the name, the motto below it. */
+.lockup { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lockup .brand-label { padding: 8px 14px 7px; }
+.lockup .brand-label img { height: 30px; }
+/* The name and the friend leaning on it take the room the motto leaves. */
+.tag-start { width: min(42vw, 16dvh, 196px); min-width: 120px; }
+.start.is-back .tag-start { width: min(32vw, 12dvh, 148px); min-width: 100px; }
 .tagline {
   margin-top: 4px;
   font: 700 clamp(1.375rem, 6.4vw, 1.75rem)/1.02 var(--stamp);
@@ -671,7 +672,7 @@ h1:focus, h2:focus { outline: none; }
 
 .levelup-lang { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 600; }
 .levelup-body { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 8px 0 16px; }
-.level-number { color: var(--accent); font: 700 clamp(5.5rem, 26dvh, 11rem)/0.86 var(--stamp); }
+.level-number { color: var(--accent); font: 700 var(--num, clamp(5.5rem, 26dvh, 11rem))/0.86 var(--stamp); }
 .level-number.is-fresh { animation: land 520ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
 @keyframes land { from { transform: translateY(-40px) scale(1.5); opacity: 0; } }
 .levelup h1 { margin-top: 6px; font: 700 clamp(2rem, 9.5vw, 2.75rem)/1 var(--stamp); text-wrap: balance; }
@@ -838,9 +839,8 @@ h1:focus, h2:focus { outline: none; }
   .barks-card { font-size: 0.875rem; }
   .lang-card { min-height: 68px; }
   .start-body { gap: 6px; }
-  /* The smallest phones: the label and its tag share one line, and still spell the name. */
-  .start .lockup { flex-direction: row; gap: 10px; }
-  .start .tag-start, .start.is-back .tag-start { width: 64px; min-width: 0; }
+  /* The smallest phones stay a column too; the dvh clamp already shrinks the tag. */
+  .start .tag-start, .start.is-back .tag-start { min-width: 0; }
   .tagline { margin-top: 2px; font-size: 1.25rem; }
   .course { gap: 6px; padding-block: 6px 2px; }
   .lang-button { min-height: 40px; padding-block: 3px; }
@@ -860,4 +860,108 @@ h1:focus, h2:focus { outline: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .padlock.is-popping { display: none; }
   .wave i:nth-child(odd) { transform: scaleY(0.45); }
+}
+
+/* ---------- mascot ---------- */
+
+/* The slot carries the placement and the hover transform; the drawing inside
+   keeps its own idle animation, so the two never fight. The slot sits behind
+   the tag or the number, like a friend leaning over its shoulder. */
+.mascot {
+  position: absolute;
+  display: block;
+  z-index: 0;
+  opacity: 0.92;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 100%;
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+}
+.mascot img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
+
+/* Soft breathing: the mascot feels alive, never distracting. */
+.mascot--breathe {
+  animation: mascot-breathe 3s ease-in-out infinite;
+}
+@keyframes mascot-breathe {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.02) translateY(-3px); }
+}
+
+/* A joyful bounce for rewards and celebrations. */
+.mascot--bounce {
+  animation: mascot-bounce 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes mascot-bounce {
+  0% { transform: scale(0.3) translateY(30px); opacity: 0; }
+  60% { transform: scale(1.05) translateY(-4px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* A gentle wave for the greeting pose. */
+.mascot--wave {
+  animation: mascot-wave 2.5s ease-in-out infinite;
+}
+@keyframes mascot-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(3deg); }
+  75% { transform: rotate(-2deg); }
+}
+
+@keyframes mascot-appear {
+  from { opacity: 0; transform: translateY(12px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- placement in views --- */
+
+.levelup-number-wrap {
+  --num: clamp(5.5rem, 26dvh, 11rem);
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  margin-inline: auto;
+}
+.start-tag-wrap,
+.reward-tag-wrap { position: relative; display: inline-block; }
+.start-tag-wrap .tag,
+.reward-tag-wrap .tag,
+.levelup-number-wrap .level-number { position: relative; z-index: 1; }
+
+/* Start screen: the wide tag, mascot peeking from behind its right edge. */
+.mascot-start { right: -26%; bottom: 0; width: 46%; }
+.mascot-start img {
+  animation: mascot-appear 800ms 200ms ease-out both, mascot-wave 2.5s 1s ease-in-out infinite;
+}
+
+/* Reward screen: the tall tag, same treatment, a touch more tucked in. */
+.reward-badge { display: flex; justify-content: center; margin-top: auto; }
+.mascot-reward { right: -30%; bottom: 2%; width: 50%; }
+.mascot-reward img { animation: mascot-appear 800ms 200ms ease-out both; }
+
+/* Level-up screen: beside the big level number, half hidden behind it.
+   The mascot is sized against the number's own font (--num on the wrapper),
+   so they scale together. */
+.mascot-levelup { right: calc(var(--num) * -0.26); bottom: calc(var(--num) * 0.05); width: calc(var(--num) * 0.38); }
+
+/* One hover treatment for all three screens. */
+.start-tag-wrap:hover .mascot-start,
+.start-tag-wrap:focus-within .mascot-start,
+.reward-tag-wrap:hover .mascot-reward,
+.reward-tag-wrap:focus-within .mascot-reward,
+.levelup-number-wrap:hover .mascot-levelup,
+.levelup-number-wrap:focus-within .mascot-levelup {
+  opacity: 1;
+  transform: translateY(-5px) scale(1.05) rotate(3deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot--breathe,
+  .mascot--bounce,
+  .mascot--wave,
+  .mascot-start img,
+  .mascot-reward img {
+    animation: none !important;
+  }
 }

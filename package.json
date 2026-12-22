@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "assets": "node scripts/make-assets.mjs",
+    "assets:mascot": "node scripts/make-mascot-svgs.mjs",
     "voices": "sh scripts/voices/run.sh",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",
@@ -30,6 +31,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@visioncortex/vtracer": "^1.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
     "opentype.js": "^2.0.2",

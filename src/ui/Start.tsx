@@ -16,6 +16,7 @@ import { Outside } from './Outside.tsx';
 import { Path } from './Path.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
 import { PokeableTag } from './Tag.tsx';
+import { Mascot } from './Mascot.tsx';
 
 interface Props {
   readonly t: Strings;
@@ -111,14 +112,17 @@ export function Start(props: Props) {
           <div className="lockup">
             <BrandLabel placement="home" />
             <h1 ref={heading} tabIndex={-1}>
-              <PokeableTag
-                className="tag-start"
-                label={GAME_NAME}
-                geometry={TAG_WIDE}
-                stamps={[{ text: GAME_STAMP, y: 122, max: 60 }]}
-                tilt={-5}
-                onPoke={props.onPoke}
-              />
+              <div className="start-tag-wrap">
+                <PokeableTag
+                  className="tag-start"
+                  label={GAME_NAME}
+                  geometry={TAG_WIDE}
+                  stamps={[{ text: GAME_STAMP, y: 122, max: 60 }]}
+                  tilt={-5}
+                  onPoke={props.onPoke}
+                />
+                <Mascot pose="hi" className="mascot-start" animate="wave" />
+              </div>
             </h1>
           </div>
           {/* A first visit gets the motto. After that the screen goes straight to the point. */}

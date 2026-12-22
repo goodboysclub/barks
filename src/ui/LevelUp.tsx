@@ -7,6 +7,7 @@ import { Flag } from './Flags.tsx';
 import { CloseIcon } from './Icons.tsx';
 import { Path } from './Path.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
+import { Mascot } from './Mascot.tsx';
 
 interface Props {
   readonly t: Strings;
@@ -53,7 +54,10 @@ export function LevelUp({ t, saved, known, target, stage, opened, sound, onSound
       </header>
 
       <div className="levelup-body">
-        <p className={`level-number ${fresh ? 'is-fresh' : ''}`} aria-hidden="true">{levelOf(stage)}</p>
+        <div className="levelup-number-wrap">
+          <Mascot pose="puppy" className="mascot-levelup" animate="bounce" />
+          <p className={`level-number ${fresh ? 'is-fresh' : ''}`} aria-hidden="true">{levelOf(stage)}</p>
+        </div>
         <h1 ref={heading} tabIndex={-1}>{t.level(stage)}</h1>
         {fresh && <p className="unlocked">{t.unlocked}</p>}
         {t.intro(stage) && <p className="intro">{t.intro(stage)}</p>}

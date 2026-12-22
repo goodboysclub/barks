@@ -10,6 +10,7 @@ import { outcomeOf, type Result } from '../share/text.ts';
 import { BrandLabel } from './Brand.tsx';
 import { Gift } from './Gift.tsx';
 import { CheckIcon, CloseIcon } from './Icons.tsx';
+import { Mascot } from './Mascot.tsx';
 import { Outside } from './Outside.tsx';
 import { SharePanel } from './SharePanel.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
@@ -93,18 +94,23 @@ export function Reward(props: Props) {
         <SoundToggle on={props.sound} label={t.sound} onToggle={props.onSound} />
       </header>
 
-      <PokeableTag
-        className="tag-reward"
-        // Read as it is stamped, then the flags by name.
-        label={[name, title, score, badge.strike?.text, ...badge.flags.map((flag) => ENDONYM[flag.lang]).filter((lang) => lang !== title)].filter(Boolean).join(', ')}
-        geometry={TAG_TALL}
-        stamps={badge.stamps}
-        flags={badge.flags}
-        strike={badge.strike}
-        polished={badge.polished}
-        swingOnMount
-        onPoke={props.onPoke}
-      />
+      <div className="reward-badge">
+        <div className="reward-tag-wrap">
+          <Mascot pose="cute" className="mascot-reward" animate="none" />
+          <PokeableTag
+            className="tag-reward"
+            // Read as it is stamped, then the flags by name.
+            label={[name, title, score, badge.strike?.text, ...badge.flags.map((flag) => ENDONYM[flag.lang]).filter((lang) => lang !== title)].filter(Boolean).join(', ')}
+            geometry={TAG_TALL}
+            stamps={badge.stamps}
+            flags={badge.flags}
+            strike={badge.strike}
+            polished={badge.polished}
+            swingOnMount
+            onPoke={props.onPoke}
+          />
+        </div>
+      </div>
 
       <div className="verdict">
         <h1 ref={heading} tabIndex={-1}>{line}</h1>
