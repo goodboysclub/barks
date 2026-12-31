@@ -75,25 +75,25 @@ describe('who wins', () => {
 });
 
 describe('the post', () => {
-  it('is one sentence that says what was done, then the link', () => {
+  it('says what was done, invites to bark along, then gives the link', () => {
     expect(postText(barks(), ['fr', 'de', 'it'])).toBe(
-      'I just translated 47 pup commands before the clock ran out.\nhttps://barks.goodboys.club/c/?s=47&l=fr.de.it',
+      'I just translated 47 pup commands before the clock ran out. Bark with me.\nhttps://barks.goodboys.club/c/?s=47&l=fr.de.it',
     );
     expect(postText(barks({ known: 'fr' }), ['fr', 'de', 'it'], 'REX')).toBe(
-      'Je viens de traduire 47 ordres de dressage avant la fin du chrono.\nhttps://barks.goodboys.club/c/?s=47&l=fr.de.it&n=REX',
+      'Je viens de traduire 47 ordres de dressage avant la fin du chrono. Aboie avec moi.\nhttps://barks.goodboys.club/c/?s=47&l=fr.de.it&n=REX',
     );
     // Whoever reads it did not see the duel: a win reads the same.
     expect(postText(barks({ rival: 30 }), [])).toBe(postText(barks(), []));
   });
 
-  it('counts as each language does, in one sentence with nothing of the game’s own words', () => {
+  it('counts as each language does, the score in one sentence with nothing of the game’s own words', () => {
     for (const known of LANGS) {
       const { claim } = STRINGS[known].share;
       for (const n of [0, 1, 2, 5, 21, 22, 47, 101]) {
-        expect(claim(n), known).toMatch(new RegExp(`^[^.。]*(?<!\\d)${n}(?!\\d)[^.。]*[.。]$`));
+        expect(claim(n), known).toMatch(new RegExp(`^[^.。]*(?<!\\d)${n}(?!\\d)[^.。]*[.。][^.。\\d]+[.。]$`));
         expect(claim(n), known).not.toContain(STRINGS[known].pairs(n));
       }
-      expect(claim(47), known).not.toMatch(/barks|club|:|·/i);
+      expect(claim(47), known).not.toMatch(/\bbarks\b|club|:|·/i);
     }
     const one = { en: '1 pup command ', fr: '1 ordre de', de: '1 Hundekommando ', it: '1 comando ', es: '1 orden ', pt: '1 comando ', nl: '1 hondencommando ', el: '1 εντολή ' };
     const two = { en: '2 pup commands ', fr: '2 ordres de', de: '2 Hundekommandos ', it: '2 comandi ', es: '2 órdenes ', pt: '2 comandos ', nl: '2 hondencommando’s ', el: '2 εντολές ' };
