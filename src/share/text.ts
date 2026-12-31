@@ -44,7 +44,7 @@ export function flagsOf(result: Result, spoken: readonly Lang[]): Lang[] {
 export const scoreLine = (run: Best): string => (run.seconds === null ? `${run.score}/7` : `${run.score}/7 · ${clock(run.seconds)}`);
 
 /**
- * The post: one sentence, then the link. The badge and its flags are in the picture that goes with it.
+ * The post: the score, an invitation to bark along, then the link. The badge and its flags are in the picture that goes with it.
  * `name`: what the player chose to be called. It travels in the link, so whoever opens it sees who to beat.
  * The flags of the badge travel too, so the link's picture shows the same badge.
  */

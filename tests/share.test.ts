@@ -93,7 +93,7 @@ describe('the post', () => {
         expect(claim(n), known).toMatch(new RegExp(`^[^.。]*(?<!\\d)${n}(?!\\d)[^.。]*[.。][^.。\\d]+[.。]$`));
         expect(claim(n), known).not.toContain(STRINGS[known].pairs(n));
       }
-      expect(claim(47), known).not.toMatch(/\bbarks\b|club|:|·/i);
+      expect(claim(47), known).not.toMatch(/barks|club|:|·/i);
     }
     const one = { en: '1 pup command ', fr: '1 ordre de', de: '1 Hundekommando ', it: '1 comando ', es: '1 orden ', pt: '1 comando ', nl: '1 hondencommando ', el: '1 εντολή ' };
     const two = { en: '2 pup commands ', fr: '2 ordres de', de: '2 Hundekommandos ', it: '2 comandi ', es: '2 órdenes ', pt: '2 comandos ', nl: '2 hondencommando’s ', el: '2 εντολές ' };
