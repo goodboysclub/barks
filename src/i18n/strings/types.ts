@@ -115,7 +115,7 @@ export interface Dict {
     readonly imageCopied: string;
     readonly imageNotCopied: string;
     readonly copyFailed: string;
-    /** The post: one sentence the player could have typed, that someone who never saw the game understands. */
+    /** The post: the score in one sentence the player could have typed, that someone who never saw the game understands, then “bark with me”. */
     claim(pairs: number): string;
   };
 }

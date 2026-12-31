@@ -782,7 +782,7 @@ describe('the reward', () => {
     expect(document.querySelectorAll('.share-card')).toHaveLength(1);
     expect(screen.queryByRole('switch')).toBeNull();
     expect(document.querySelector('.share-text')!.textContent).toBe([
-      'I just translated 4 pup commands before the clock ran out.',
+      'I just translated 4 pup commands before the clock ran out. Bark with me.',
       'https://barks.goodboys.club/c/?s=4&l=fr.de.ja&n=REX',
     ].join('\n'));
   });

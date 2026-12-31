@@ -101,7 +101,7 @@ const fr: Dict = {
     imageCopied: 'image copiée. colle-la dans ton post.',
     imageNotCopied: 'enregistre l’image et ajoute-la à ton post.',
     copyFailed: 'copie impossible. sélectionne le texte.',
-    claim: (n) => `Je viens de traduire ${n} ordre${n > 1 ? 's' : ''} de dressage avant la fin du chrono.`,
+    claim: (n) => `Je viens de traduire ${n} ordre${n > 1 ? 's' : ''} de dressage avant la fin du chrono. Aboie avec moi.`,
   },
 };
 

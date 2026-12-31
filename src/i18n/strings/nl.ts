@@ -98,7 +98,7 @@ const nl: Dict = {
     imageCopied: 'afbeelding gekopieerd. plak hem in je post.',
     imageNotCopied: 'bewaar de afbeelding en voeg hem toe aan je post.',
     copyFailed: 'kopiëren lukte niet. selecteer de tekst.',
-    claim: (n) => `Ik heb net ${n} ${n === 1 ? 'hondencommando' : 'hondencommando’s'} vertaald voordat de tijd om was.`,
+    claim: (n) => `Ik heb net ${n} ${n === 1 ? 'hondencommando' : 'hondencommando’s'} vertaald voordat de tijd om was. Blaf met me mee.`,
   },
 };
 

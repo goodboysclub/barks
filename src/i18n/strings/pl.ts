@@ -99,7 +99,7 @@ const pl: Dict = {
     imageCopied: 'obraz skopiowany. wklej go do posta.',
     imageNotCopied: 'zapisz obraz i dodaj go do posta.',
     copyFailed: 'nie udało się skopiować. zaznacz tekst.',
-    claim: (n) => `Właśnie przetłumaczyłem ${polish(n, 'psią komendę', 'psie komendy', 'psich komend')}, zanim skończył się czas.`,
+    claim: (n) => `Właśnie przetłumaczyłem ${polish(n, 'psią komendę', 'psie komendy', 'psich komend')}, zanim skończył się czas. Zaszczekaj ze mną.`,
   },
 };
 
